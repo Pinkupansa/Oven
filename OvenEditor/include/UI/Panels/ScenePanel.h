@@ -2,6 +2,7 @@
 #include "Oven.h"
 #include "EditorPanel.h"
 #include "EditorCamera.h"
+#include "UI/ColliderGizmo.h"
 #include <imgui.h>
 #include <glm/glm.hpp>
 namespace Oven
@@ -29,6 +30,7 @@ private:
     bool m_Focused, m_Hovered;
     Ref<Framebuffer> m_Framebuffer;
     EditorCamera m_EditorCamera;
+    ColliderGizmo m_ColliderGizmo;
     Entity m_LastSelectedEntity;
     uint32_t m_ScenePanelID;
     std::string m_PanelName;

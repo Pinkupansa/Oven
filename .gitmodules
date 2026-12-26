@@ -26,9 +26,6 @@
 [submodule "Oven/vendor/SPIRV-Cross"]
 	path = Oven/vendor/SPIRV-Cross
 	url = https://github.com/KhronosGroup/SPIRV-Cross.git
-[submodule "crumbs2d/vendor/glm"]
-	path = crumbs2d/vendor/glm
-	url = https://github.com/g-truc/glm.git
 [submodule "Oven/vendor/Crumbs2D"]
 	path = Oven/vendor/Crumbs2D
 	url = git@github.com:Pinkupansa/Crumbs2D.git

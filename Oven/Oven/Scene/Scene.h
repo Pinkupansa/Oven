@@ -8,7 +8,7 @@
 namespace Oven
 {
 class Entity;
-
+class ScenePhysics2D;
 class Scene
 {
 public:
@@ -18,14 +18,18 @@ public:
     Entity CreateEntity(const std::string& name = "");
     Entity CreateEntityWithUUID(UUID uuid, const std::string& name = "");
     void DestroyEntity(Entity entity);
-    void OnUpdateRuntime();
-    void OnUpdateEditor(Renderer2D::CameraRenderData camera);
+
+    void OnRuntimeStart();
+    void OnRuntimeStop();
+    void OnRuntimeUpdate();
+    void OnEditorUpdate(Renderer2D::CameraRenderData camera);
     void OnViewportResize(uint32_t viewportWidth, uint32_t viewportHeight);
     Entity GetMainCamera();
     entt::registry& Reg() { return m_Registry; }
 
 private:
     template <typename T> void OnComponentAdded(Entity entity);
+    template <typename T> void OnComponentRemoved(Entity entity);
 
 private:
     friend class Entity;
@@ -34,6 +38,9 @@ private:
 
     entt::registry m_Registry;
     uint32_t m_ViewportWidth, m_ViewportHeight;
+
+    // Only exists while the scene is running.
+    Scope<ScenePhysics2D> m_Physics;
 };
 
 } // namespace Oven

@@ -31,6 +31,17 @@ void PropertiesPanel::OnImGuiRender()
                 entity.AddComponent<SpriteRendererComponent>();
                 ImGui::CloseCurrentPopup();
             }
+            if (UIUtils::MenuItem("Rigidbody"))
+            {
+                entity.AddComponent<RigidbodyComponent>();
+                ImGui::CloseCurrentPopup();
+            }
+            if (UIUtils::MenuItem("Collider"))
+            {
+                entity.AddComponent<ColliderComponent>();
+                ImGui::CloseCurrentPopup();
+            }
+
             ImGui::EndPopup();
         }
     }
@@ -138,6 +149,67 @@ void PropertiesPanel::DrawSelectionComponents()
             }
 
             UIUtils::DrawVec2Control("Tiling Factor", component.TilingFactor, 1.0f);
+        });
+
+        UIUtils::DrawComponent<RigidbodyComponent>("Rigidbody", entity, [](auto& component) {
+            const char* bodyTypesStrings[] = {"Static", "Kinematic", "Dynamic"};
+            bool change = false;
+            change |= UIUtils::DrawComboControl("Type", component.Specs.Type, bodyTypesStrings, 3);
+            change |= UIUtils::DrawFloatControl("Drag", component.Specs.LinearDamping);
+            change |= UIUtils::DrawFloatControl("Angular Drag", component.Specs.AngularDamping);
+        });
+
+        UIUtils::DrawComponent<ColliderComponent>("Collider", entity, [this](auto& component) {
+            if (m_Context->GetSceneState() == SceneState::Edit)
+            {
+                const bool editing = m_Context->IsEditingCollider();
+                if (UIUtils::TactileGradientButton(
+                        editing ? "Done###EditCollider" : "Edit Collider###EditCollider", {100, 20}
+                    ))
+                    m_Context->SetIsEditingCollider(!editing);
+            }
+
+            constexpr float columnWidth = 100.0f;
+            constexpr float dragSpeed = 0.01f;
+            constexpr float minSize = 0.01f;
+
+            // Shape: same order as the alternatives of ColliderGeometry2D
+            const char* shapeStrings[] = {"Box", "Circle"};
+            const int previousShape = static_cast<int>(component.Geometry.index());
+            int shape = previousShape;
+            UIUtils::DrawComboControl("Shape", shape, shapeStrings, 2);
+            if (shape != previousShape)
+            {
+                if (shape == 0)
+                    component.Geometry = BoxGeometry2D{};
+                else
+                    component.Geometry = CircleGeometry2D{};
+            }
+
+            if (auto* box = std::get_if<BoxGeometry2D>(&component.Geometry))
+            {
+                glm::vec2 size = box->HalfExtents * 2.0f;
+                if (UIUtils::DrawVec2Control("Size", size, 1.0f, columnWidth, dragSpeed))
+                    box->HalfExtents = glm::max(size, glm::vec2(minSize)) * 0.5f;
+            }
+            else if (auto* circle = std::get_if<CircleGeometry2D>(&component.Geometry))
+            {
+                if (UIUtils::DrawFloatControl("Radius", circle->Radius, 0.5f, columnWidth, dragSpeed))
+                    circle->Radius = glm::max(circle->Radius, minSize);
+            }
+
+            // Placement relative to the entity
+            UIUtils::DrawVec2Control("Offset", component.LocalTransform.Position, 0.0f, columnWidth, dragSpeed);
+            float rotation = glm::degrees(component.LocalTransform.Rotation);
+            if (UIUtils::DrawFloatControl("Rotation", rotation, 0.0f, columnWidth, 1.0f))
+                component.LocalTransform.Rotation = glm::radians(rotation);
+
+            // Material
+            if (UIUtils::DrawFloatControl("Friction", component.Specs.Friction, 0.6f, columnWidth, dragSpeed))
+                component.Specs.Friction = glm::max(component.Specs.Friction, 0.0f);
+            if (UIUtils::DrawFloatControl("Bounciness", component.Specs.Restitution, 0.0f, columnWidth, dragSpeed))
+                component.Specs.Restitution = glm::clamp(component.Specs.Restitution, 0.0f, 1.0f);
+            UIUtils::Checkbox("Is Trigger", component.Specs.IsTrigger);
         });
     }
 }

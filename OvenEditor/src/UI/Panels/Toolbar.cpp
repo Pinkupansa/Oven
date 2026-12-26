@@ -4,7 +4,7 @@
 #include <imgui.h>
 #include <imgui_internal.h>
 #include <cmath>
-
+#include "EditorEvent.h"
 namespace Oven
 {
 void Toolbar::OnImGuiRender()
@@ -41,10 +41,9 @@ void Toolbar::OnImGuiRender()
             ImVec2(buttonSize, buttonSize) // taille totale du bouton
         ))
     {
-        if (sceneState == SceneState::Edit)
-            m_Context->SetSceneState(SceneState::Play);
-        else if (sceneState == SceneState::Play)
-            m_Context->SetSceneState(SceneState::Edit);
+        SceneState newSceneState = sceneState == SceneState::Edit ? SceneState::Play : SceneState::Edit;
+        SceneStateChangeEvent e(newSceneState);
+        m_EventCallback(e);
     }
 
     ImGui::End();

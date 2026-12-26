@@ -91,9 +91,11 @@ endif()
 
 file(GLOB OPENGL_SOURCES "src/Platform/OpenGL/*.cpp")
 file(GLOB OPENGL_HEADERS "Oven/Platform/OpenGL/*.h")
+file(GLOB CRUMBS2D_SOURCES "src/Platform/Crumbs2D/*.cpp")
+file(GLOB CRUMBS2D_HEADERS "Oven/Platform/Crumbs2D/*.h")
 
-list(APPEND ENGINE_SOURCES ${PLATFORM_SOURCES} ${OPENGL_SOURCES})
-list(APPEND ENGINE_HEADERS ${PLATFORM_HEADERS} ${OPENGL_HEADERS})
+list(APPEND ENGINE_SOURCES ${PLATFORM_SOURCES} ${OPENGL_SOURCES} ${CRUMBS2D_SOURCES})
+list(APPEND ENGINE_HEADERS ${PLATFORM_HEADERS} ${OPENGL_HEADERS} ${CRUMBS2D_HEADERS})
 
 # -----------------------------
 # Vendor Subdirectories
@@ -104,6 +106,7 @@ add_subdirectory(vendor/imgui)
 add_subdirectory(vendor/glm)
 add_subdirectory(vendor/yaml-cpp)
 add_subdirectory(vendor/imguizmo)
+add_subdirectory(vendor/Crumbs2D)
 
 # FIX: Force SPIRV-Cross to use standard std::vector to avoid SmallVector layout crashes
 set(SPIRV_CROSS_CLI OFF CACHE BOOL "" FORCE)
@@ -166,6 +169,8 @@ target_link_libraries(OvenEngine
         imguizmo
         spirv-cross-core
         spirv-cross-glsl
+        crumbs2d
+        
 )
 
 target_link_libraries(imguizmo PUBLIC imgui)

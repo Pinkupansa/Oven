@@ -19,5 +19,16 @@ public:
 private:
     std::filesystem::path m_Path;
 };
+class SceneStateChangeEvent : public Event
+{
+public:
+    SceneStateChangeEvent(SceneState s) : m_SceneState(s) {};
+    const SceneState GetSceneState() const { return m_SceneState; }
+    EVENT_CLASS_TYPE(SceneStateChangeEvent);
+    EVENT_CLASS_CATEGORY(None);
+
+private:
+    SceneState m_SceneState;
+};
 
 } // namespace Oven

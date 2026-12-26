@@ -44,13 +44,13 @@ void ScenePanel::OnUpdate()
     {
         case SceneState::Edit: {
             m_EditorCamera.OnUpdate();
-            m_Context->GetActiveScene()->OnUpdateEditor(
+            m_Context->GetActiveScene()->OnEditorUpdate(
                 {m_EditorCamera.GetProjection(), m_EditorCamera.GetViewMatrix()}
             );
             break;
         }
         case SceneState::Play: {
-            m_Context->GetActiveScene()->OnUpdateRuntime();
+            m_Context->GetActiveScene()->OnRuntimeUpdate();
             break;
         }
     }
@@ -187,7 +187,26 @@ void ScenePanel::OnImGuiRender()
         OnNewSelectedEntity();
     }
     m_Context->SetIsManipulatingEntity(ImGuizmo::IsUsing());
-    if (selectedEntity && m_Context->GetCurrentTransformOperation() != NONE)
+
+    const bool editCollider = m_Context->IsEditingCollider() && m_Context->GetSceneState() == SceneState::Edit &&
+                              selectedEntity && selectedEntity.HasComponent<ColliderComponent>();
+    if (editCollider)
+    {
+        if (s_LastFocusedScenePanelID == m_ScenePanelID)
+        {
+            const bool dragging = m_ColliderGizmo.OnImGuiRender(
+                {m_EditorCamera.GetViewMatrix(),
+                 m_EditorCamera.GetProjection(),
+                 m_ViewportScreenSpaceBounds[0],
+                 m_ViewportSize},
+                selectedEntity.GetComponent<TransformComponent>(),
+                selectedEntity.GetComponent<ColliderComponent>(),
+                Input::KeyPressed(OvenKey::LeftShift)
+            );
+            m_Context->SetIsManipulatingEntity(dragging);
+        }
+    }
+    else if (selectedEntity && m_Context->GetCurrentTransformOperation() != NONE)
     {
         ImGuizmo::SetOrthographic(false);
         ImGuizmo::SetDrawlist();

@@ -3,6 +3,7 @@
 #include "Oven/Scene/Scene.h"
 #include "entt.hpp"
 #include "Oven/Scene/IDComponent.h"
+#include <functional>
 namespace Oven
 {
 class Entity
@@ -11,7 +12,7 @@ public:
     Entity() = default;
     Entity(entt::entity handle, Scene* scene);
 
-    template <typename T> bool HasComponent() { return m_Scene->m_Registry.any_of<T>(m_EntityHandle); }
+    template <typename T> bool HasComponent() const { return m_Scene->m_Registry.any_of<T>(m_EntityHandle); }
 
     template <typename T, typename... Args> T& AddComponent(Args&&... args)
     {
@@ -21,7 +22,7 @@ public:
         return component;
     }
 
-    template <typename T> T& GetComponent()
+    template <typename T> T& GetComponent() const
     {
         OVEN_CORE_ASSERT(HasComponent<T>(), "Entity does not have component !");
         return m_Scene->m_Registry.get<T>(m_EntityHandle);
@@ -31,6 +32,7 @@ public:
     {
         OVEN_CORE_ASSERT(HasComponent<T>(), "Entity does not have component !");
         m_Scene->m_Registry.remove<T>(m_EntityHandle);
+        m_Scene->OnComponentRemoved<T>(*this);
     }
 
     UUID GetUUID() { return GetComponent<IDComponent>().ID; }
@@ -49,3 +51,9 @@ private:
 };
 
 } // namespace Oven
+
+template <> struct std::hash<Oven::Entity>
+{
+    std::size_t operator()(const Oven::Entity& entity) const noexcept
+    { return std::hash<uint32_t>{}(static_cast<uint32_t>(entity)); }
+};

@@ -1,0 +1,29 @@
+Scene: Untitled
+Entities:
+  - Entity: 5652262256182650611
+    NameComponent:
+      Name: "Camera "
+    TransformComponent:
+      Translation: [0, 0, 2.1464889]
+      Rotation: [-0, 0, 0]
+      Scale: [1, 1, 1]
+    CameraComponent:
+      Camera:
+        ProjectionType: 0
+        PerspectiveFOV: 0.785398185
+        PerspectiveNear: 0.00999999978
+        PerspectiveFar: 1000
+        OrthographicSize: 10
+        OrthographicNear: -1
+        OrthographicFar: 1
+      Primary: true
+      AspectRatioMode: 0
+  - Entity: 17748404777844732928
+    NameComponent:
+      Name: Sprite
+    TransformComponent:
+      Translation: [0, 0, 0]
+      Rotation: [0, 0, 0]
+      Scale: [1, 1, 1]
+    SpriteRendererComponent:
+      Color: [1, 1, 1, 1]

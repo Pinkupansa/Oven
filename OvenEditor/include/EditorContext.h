@@ -12,8 +12,9 @@ private:
     Entity m_SelectedEntity = {entt::null, nullptr};
     TransformOperation m_CurrentTransformOperation = TransformOperation::TRANSLATE;
     TransformOperationMode m_CurrentTransformOpMode;
-    bool m_IsManipulatingEntity;
-    SceneState m_SceneState;
+    bool m_IsManipulatingEntity = false;
+    bool m_IsEditingCollider = false;
+    SceneState m_SceneState = SceneState::Edit;
 
 public:
     EditorContext() = default;
@@ -27,18 +28,31 @@ public:
         ClearSelection();
     }
 
-    void SelectEntity(Entity entity) { m_SelectedEntity = entity; }
-    void ClearSelection() { m_SelectedEntity = {entt::null, nullptr}; }
+    void SelectEntity(Entity entity)
+    {
+        if (entity != m_SelectedEntity)
+            m_IsEditingCollider = false;
+        m_SelectedEntity = entity;
+    }
+    void ClearSelection() { SelectEntity({entt::null, nullptr}); }
     Entity GetSelectedEntity() const { return m_SelectedEntity; }
 
     TransformOperation GetCurrentTransformOperation() { return m_CurrentTransformOperation; }
-    void SetTransformOperation(TransformOperation op) { m_CurrentTransformOperation = op; }
+    void SetTransformOperation(TransformOperation op)
+    {
+        m_CurrentTransformOperation = op;
+        m_IsEditingCollider = false;
+    }
 
     TransformOperationMode GetCurrentTransformOperationMode() { return m_CurrentTransformOpMode; }
     void SetTransformOperationMode(TransformOperationMode mode) { m_CurrentTransformOpMode = mode; }
 
     SceneState GetSceneState() { return m_SceneState; }
     void SetSceneState(SceneState state) { m_SceneState = state; }
+
+    // While true, the collider gizmo replaces the transform gizmo.
+    bool IsEditingCollider() { return m_IsEditingCollider; }
+    void SetIsEditingCollider(bool isEditing) { m_IsEditingCollider = isEditing; }
 
     bool IsManipulatingEntity() { return m_IsManipulatingEntity; }
     void SetIsManipulatingEntity(bool isManipulating) { m_IsManipulatingEntity = isManipulating; }

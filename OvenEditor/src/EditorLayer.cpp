@@ -104,6 +104,7 @@ void EditorLayer::OnAttach()
     // m_Panels.push_back(EditorPanel::CreatePanel<ScenePanel>(&m_Context));
     m_Panels.push_back(EditorPanel::CreatePanel<ContentBrowserPanel>(&m_Context));
     m_Panels.push_back(EditorPanel::CreatePanel<Toolbar>(&m_Context));
+    m_Panels.back()->SetEventCallback(OVEN_BIND_EVENT_FN(EditorLayer::OnEvent));
     std::string sceneFilePath = "OvenEditor/assets/scenes/SuperCube.oven";
     OpenScene(sceneFilePath);
 }
@@ -121,6 +122,7 @@ void EditorLayer::OnEvent(Event& e)
 
     dispatcher.Dispatch<SceneOpenRequestedEvent>(OVEN_BIND_EVENT_FN(EditorLayer::OnSceneOpenRequested));
     dispatcher.Dispatch<KeyPressedEvent>(OVEN_BIND_EVENT_FN(EditorLayer::OnKeyTyped));
+    dispatcher.Dispatch<SceneStateChangeEvent>(OVEN_BIND_EVENT_FN(EditorLayer::OnSceneStateChange));
 }
 
 bool EditorLayer::OnKeyTyped(KeyPressedEvent& e)
@@ -181,8 +183,36 @@ bool EditorLayer::OnSceneOpenRequested(SceneOpenRequestedEvent& e)
     return true; // Événement consommé
 }
 
+bool EditorLayer::OnSceneStateChange(SceneStateChangeEvent& e)
+{
+    m_Context.SetSceneState(e.GetSceneState());
+    switch (e.GetSceneState())
+    {
+        case SceneState::Play: {
+
+            m_Context.GetActiveScene()->OnRuntimeStart();
+            break;
+        }
+
+        default: {
+            m_Context.GetActiveScene()->OnRuntimeStop();
+            break;
+        }
+    }
+    return true;
+}
+
+void EditorLayer::StopRuntime()
+{
+    if (m_Context.GetSceneState() != SceneState::Play)
+        return;
+    m_Context.GetActiveScene()->OnRuntimeStop();
+    m_Context.SetSceneState(SceneState::Edit);
+}
+
 void EditorLayer::NewScene()
 {
+    StopRuntime();
     m_Context.SetActiveScene(CreateRef<Scene>());
     OnSceneChange();
 }
@@ -198,6 +228,7 @@ void EditorLayer::OpenScene(std::string& filepath)
 {
     if (!filepath.empty())
     {
+        StopRuntime();
         m_Context.SetActiveScene(CreateRef<Scene>());
         SceneSerializer serializer(m_Context.GetActiveScene());
         serializer.Deserialize(filepath);
@@ -207,8 +238,10 @@ void EditorLayer::OpenScene(std::string& filepath)
 
 void EditorLayer::OpenScene(const std::filesystem::path& filepath)
 {
+
     if (!filepath.empty())
     {
+        StopRuntime();
         m_Context.SetActiveScene(CreateRef<Scene>());
         SceneSerializer serializer(m_Context.GetActiveScene());
         serializer.Deserialize(filepath.string());

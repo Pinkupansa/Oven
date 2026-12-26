@@ -189,6 +189,7 @@ void SceneSerializer::Serialize(const std::string& filepath)
 
 void SceneSerializer::SerializeRuntime(const std::string& filepath)
 { OVEN_CORE_ASSERT("SerializeRuntime is not implemented", false); }
+
 bool SceneSerializer::Deserialize(const std::string& filepath)
 {
     std::ifstream stream(filepath);
@@ -248,7 +249,12 @@ bool SceneSerializer::Deserialize(const std::string& filepath)
             }
         }
     }
+    return true;
 }
-bool SceneSerializer::DeserializeRuntime(const std::string& filepath) {}
+bool SceneSerializer::DeserializeRuntime(const std::string& filepath)
+{
+    OVEN_CORE_ASSERT(false, "DeserializeRuntime is not implemented");
+    return false;
+}
 
 } // namespace Oven

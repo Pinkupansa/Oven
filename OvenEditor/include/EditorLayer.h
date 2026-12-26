@@ -23,6 +23,9 @@ private:
     void SetDefaultTheme();
     bool OnKeyTyped(KeyPressedEvent& e);
     bool OnSceneOpenRequested(SceneOpenRequestedEvent& e);
+    bool OnSceneStateChange(SceneStateChangeEvent& e);
+    // Must be called before replacing the active scene.
+    void StopRuntime();
     void NewScene();
     void OpenSceneDialog();
     void OpenScene(std::string& filepath);

@@ -3,7 +3,9 @@
 #include "Oven/Scene/Components.h"
 #include "Oven/Scene/Entity.h"
 #include "Oven/Scene/NativeScript.h"
+#include "Oven/Scene/ScenePhysics2D.h"
 #include <glm/glm.hpp>
+
 namespace Oven
 {
 Scene::Scene() {}
@@ -24,7 +26,29 @@ Entity Scene::CreateEntityWithUUID(UUID uuid, const std::string& name)
 
 void Scene::DestroyEntity(Entity entity) { m_Registry.destroy(entity); }
 
-void Scene::OnUpdateRuntime()
+void Scene::OnRuntimeStart()
+{
+    m_Physics = CreateScope<ScenePhysics2D>(this);
+    for (auto entity : m_Registry.view<RigidbodyComponent>())
+        m_Physics->OnRigidbodyAdded({entity, this});
+    for (auto entity : m_Registry.view<ColliderComponent>())
+        m_Physics->OnColliderAdded({entity, this});
+}
+
+void Scene::OnRuntimeStop()
+{
+    auto view = m_Registry.view<RigidbodyComponent>();
+    for (auto entity : view)
+        view.get<RigidbodyComponent>(entity).Handle = {};
+
+    auto view2 = m_Registry.view<ColliderComponent>();
+    for (auto entity : view2)
+        view2.get<ColliderComponent>(entity).Handle = {};
+
+    m_Physics.reset();
+}
+
+void Scene::OnRuntimeUpdate()
 {
     {
         // Run scripts
@@ -38,6 +62,9 @@ void Scene::OnUpdateRuntime()
             nsc.Instance->OnUpdate();
         });
     }
+
+    if (m_Physics)
+        m_Physics->Update(Time::GetDeltaTime());
     Camera* mainCamera = nullptr;
     glm::mat4 mainCamTransform;
     {
@@ -72,7 +99,7 @@ void Scene::OnUpdateRuntime()
     }
 }
 
-void Scene::OnUpdateEditor(Renderer2D::CameraRenderData editorCameraRenderData)
+void Scene::OnEditorUpdate(Renderer2D::CameraRenderData editorCameraRenderData)
 {
     Renderer2D::BeginScene(editorCameraRenderData);
 
@@ -125,4 +152,24 @@ template <> void Scene::OnComponentAdded<SpriteRendererComponent>(Entity entity)
 template <> void Scene::OnComponentAdded<NameComponent>(Entity entity) {}
 
 template <> void Scene::OnComponentAdded<NativeScriptComponent>(Entity entity) {}
+template <> void Scene::OnComponentAdded<RigidbodyComponent>(Entity entity)
+{
+    if (m_Physics)
+        m_Physics->OnRigidbodyAdded(entity);
+}
+template <> void Scene::OnComponentAdded<ColliderComponent>(Entity entity)
+{
+    if (m_Physics)
+        m_Physics->OnColliderAdded(entity);
+}
+template <typename T> inline void Scene::OnComponentRemoved(Entity entity) { static_assert(false); }
+template <> inline void Scene::OnComponentRemoved<IDComponent>(Entity entity) {}
+template <> void Scene::OnComponentRemoved<TransformComponent>(Entity entity) {}
+template <> void Scene::OnComponentRemoved<CameraComponent>(Entity entity) {}
+template <> void Scene::OnComponentRemoved<SpriteRendererComponent>(Entity entity) {}
+template <> void Scene::OnComponentRemoved<NameComponent>(Entity entity) {}
+template <> void Scene::OnComponentRemoved<NativeScriptComponent>(Entity entity) {}
+template <> void Scene::OnComponentRemoved<RigidbodyComponent>(Entity entity) {}
+template <> void Scene::OnComponentRemoved<ColliderComponent>(Entity entity) {}
+
 } // namespace Oven
