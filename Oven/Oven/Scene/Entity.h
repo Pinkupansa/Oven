@@ -2,10 +2,14 @@
 
 #include "Oven/Scene/Scene.h"
 #include "entt.hpp"
+#include "Oven/Scene/Component.h"
 #include "Oven/Scene/IDComponent.h"
 #include <functional>
+#include <string>
+#include <string_view>
 namespace Oven
 {
+
 class Entity
 {
 public:
@@ -17,6 +21,7 @@ public:
     template <typename T, typename... Args> T& AddComponent(Args&&... args)
     {
         OVEN_CORE_ASSERT(!HasComponent<T>(), "Entity already has component !");
+        Component::Registered<T>; // self-registration
         T& component = m_Scene->m_Registry.emplace<T>(m_EntityHandle, std::forward<Args>(args)...);
         m_Scene->OnComponentAdded<T>(*this);
         return component;

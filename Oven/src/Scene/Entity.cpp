@@ -1,6 +1,5 @@
 #include "Oven/ovenpch.h"
 #include "Oven/Scene/Entity.h"
-
 namespace Oven
 {
 

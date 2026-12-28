@@ -1,13 +1,16 @@
 #pragma once
+#include "Oven/Scene/Component.h"
 namespace Oven
 {
 class NativeScript;
-struct NativeScriptComponent
+struct NativeScriptComponent : public Component
 {
     NativeScript* Instance = nullptr;
 
     NativeScript* (*Instantiate)(); // type instanciation on scene play
     void (*DestroyInstance)(NativeScriptComponent*);
+
+    void DescribeFields(const FieldCallback&) override {}
 
     template <typename T> void Bind()
     {

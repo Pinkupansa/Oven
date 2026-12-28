@@ -4,7 +4,7 @@ Entities:
     NameComponent:
       Name: "Camera "
     TransformComponent:
-      Translation: [0, 0, 2.1464889]
+      Translation: [0, 6.5999999, 30]
       Rotation: [-0, 0, 0]
       Scale: [1, 1, 1]
     CameraComponent:
@@ -22,8 +22,100 @@ Entities:
     NameComponent:
       Name: Sprite
     TransformComponent:
-      Translation: [0, 0, 0]
-      Rotation: [0, 0, 0]
-      Scale: [1, 1, 1]
+      Translation: [0.723150194, 5.90383244, 0]
+      Rotation: [-0, 0, 194.140884]
+      Scale: [0.99986124, 0.99986124, 0.999811232]
     SpriteRendererComponent:
-      Color: [1, 1, 1, 1]
+      Color: [0.426160336, 0.861988008, 1, 1]
+      TilingFactor: [1, 1]
+    RigidbodyComponent:
+      Type: 2
+      LinearDamping: 0
+      AngularDamping: 0
+      GravityScale: 1
+      FixedRotation: false
+    ColliderComponent:
+      Shape: 0
+      HalfExtents: [0.5, 0.5]
+      Offset: [0, 0]
+      Rotation: 0
+      Density: 1
+      Friction: 0
+      Restitution: 1
+      IsTrigger: false
+  - Entity: 15412227825147235032
+    NameComponent:
+      Name: Floor
+    TransformComponent:
+      Translation: [4.76837158e-07, -1.51091671, 0]
+      Rotation: [-0, 0, 0]
+      Scale: [10, 1, 1]
+    SpriteRendererComponent:
+      Color: [1, 0.544303775, 0.544303775, 1]
+      TilingFactor: [1, 1]
+    ColliderComponent:
+      Shape: 0
+      HalfExtents: [0.5, 0.5]
+      Offset: [0, 0]
+      Rotation: 0
+      Density: 1
+      Friction: 1
+      Restitution: 1
+      IsTrigger: false
+  - Entity: 6380298667728384598
+    NameComponent:
+      Name: Right
+    TransformComponent:
+      Translation: [4.4875412, 8.02077484, 0]
+      Rotation: [-0, 0, 1.57079637]
+      Scale: [20, 1, 0.999420345]
+    SpriteRendererComponent:
+      Color: [1, 0.540084362, 0.540084362, 1]
+      TilingFactor: [1, 1]
+    ColliderComponent:
+      Shape: 0
+      HalfExtents: [0.5, 0.5]
+      Offset: [0, 0]
+      Rotation: 0
+      Density: 1
+      Friction: 0
+      Restitution: 1
+      IsTrigger: false
+  - Entity: 15849521922777580701
+    NameComponent:
+      Name: Left
+    TransformComponent:
+      Translation: [-4.71385813, 7.98062515, 0]
+      Rotation: [-0, 0, 1.57079637]
+      Scale: [20, 1, 0.999302685]
+    SpriteRendererComponent:
+      Color: [1, 0.531645536, 0.531645536, 1]
+      TilingFactor: [1, 1]
+    ColliderComponent:
+      Shape: 0
+      HalfExtents: [0.5, 0.5]
+      Offset: [0, 0]
+      Rotation: 0
+      Density: 1
+      Friction: 0
+      Restitution: 1
+      IsTrigger: false
+  - Entity: 2604132938247330238
+    NameComponent:
+      Name: Top
+    TransformComponent:
+      Translation: [0, 17.494772, 0]
+      Rotation: [-0, 0, 0]
+      Scale: [10, 1, 1]
+    SpriteRendererComponent:
+      Color: [0.966244698, 0.452544957, 0.452544957, 1]
+      TilingFactor: [1, 1]
+    ColliderComponent:
+      Shape: 0
+      HalfExtents: [0.5, 0.5]
+      Offset: [0, 0]
+      Rotation: 0
+      Density: 1
+      Friction: 0
+      Restitution: 1
+      IsTrigger: false

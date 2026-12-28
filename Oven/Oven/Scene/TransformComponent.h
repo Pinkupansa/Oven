@@ -1,8 +1,9 @@
 #pragma once
+#include "Oven/Scene/Component.h"
 #include <glm/gtc/matrix_transform.hpp>
 namespace Oven
 {
-struct TransformComponent
+struct TransformComponent : public Component
 {
     glm::vec3 Translation = {0.0f, 0.0f, 0.0f};
     glm::vec3 Rotation = {0.0f, 0.0f, 0.0f};
@@ -10,6 +11,13 @@ struct TransformComponent
 
     TransformComponent() = default;
     TransformComponent(const glm::vec3& translation) : Translation(translation) {};
+
+    void DescribeFields(const FieldCallback& visitField) override
+    {
+        visitField("Translation", &Translation);
+        visitField("Rotation", &Rotation);
+        visitField("Scale", &Scale);
+    }
 
     glm::mat4 GetTransform() const
     {

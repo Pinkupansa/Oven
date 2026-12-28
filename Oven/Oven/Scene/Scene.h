@@ -37,7 +37,7 @@ private:
     friend class SceneSerializer;
 
     entt::registry m_Registry;
-    uint32_t m_ViewportWidth, m_ViewportHeight;
+    uint32_t m_ViewportWidth = 1, m_ViewportHeight = 1;
 
     // Only exists while the scene is running.
     Scope<ScenePhysics2D> m_Physics;

@@ -1,10 +1,11 @@
 #pragma once
 
 #include "Oven/Renderer/Camera.h"
+#include "Oven/Scene/Describable.h"
 
 namespace Oven
 {
-class SceneCamera : public Camera
+class SceneCamera : public Camera, public Describable
 {
 public:
     enum class ProjectionType { Perspective = 0, Orthographic = 1 };
@@ -33,6 +34,9 @@ public:
     void SetOrthographicFarClip(float farClip) { m_OrthographicFar = farClip, RecalculateProjection(); }
 
     void SetViewportSize(uint32_t width, uint32_t height);
+
+    void DescribeFields(const FieldCallback& visitField) override;
+    void OnFieldsChanged() override { RecalculateProjection(); }
 
 private:
     void RecalculateProjection();
