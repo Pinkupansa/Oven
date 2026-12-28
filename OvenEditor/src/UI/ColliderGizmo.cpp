@@ -177,9 +177,9 @@ bool ColliderGizmo::OnImGuiRender(
 
     // Drawing
     ImDrawList* drawList = ImGui::GetWindowDrawList();
-    const ImU32 lineColor = ImGui::ColorConvertFloat4ToU32(COLOR_GOLDSRC_GREEN_BRIGHT);
-    const ImU32 handleColor = ImGui::ColorConvertFloat4ToU32(COLOR_GOLDSRC_TEXT);
-    const ImU32 activeColor = ImGui::ColorConvertFloat4ToU32(COLOR_GOLDSRC_AMBER);
+    const ImU32 lineColor = ImGui::ColorConvertFloat4ToU32(COLOR_GIZMO_LINE);
+    const ImU32 handleColor = ImGui::ColorConvertFloat4ToU32(COLOR_GIZMO_HANDLE);
+    const ImU32 activeColor = ImGui::ColorConvertFloat4ToU32(COLOR_GIZMO_ACTIVE);
 
     std::vector<glm::vec2> outline;
     if (box)

@@ -14,7 +14,6 @@ namespace Oven
 class UIUtils
 {
 public:
-    constexpr static float DEFAULT_ROUNDING = 3.0f;
     constexpr static float SHADOW_HEIGHT_RATIO = 0.08f;
     constexpr static float PRESS_Y_OFFSET = 1.5f;
     constexpr static float BEVEL_THICKNESS = 1.0f;
@@ -106,8 +105,9 @@ public:
     }
 
     // Text Gradient Button
-    static bool
-    TactileGradientButton(const char* label, const ImVec2& size_arg = ImVec2(0, 0), float rounding = DEFAULT_ROUNDING)
+    static bool TactileGradientButton(
+        const char* label, const ImVec2& size_arg = ImVec2(0, 0), float rounding = EDITOR_THEME.ButtonRounding
+    )
     {
         const ImGuiStyle& style = ImGui::GetStyle();
         const char* labelEnd = ImGui::FindRenderedTextEnd(label); // ignore la partie "##id"
@@ -122,8 +122,9 @@ public:
     }
 
     // Burger Icon Button
-    static bool
-    TactileBurgerButton(const char* str_id, const ImVec2& size_arg = ImVec2(0, 0), float rounding = DEFAULT_ROUNDING)
+    static bool TactileBurgerButton(
+        const char* str_id, const ImVec2& size_arg = ImVec2(0, 0), float rounding = EDITOR_THEME.ButtonRounding
+    )
     {
         return TactileButtonCore(
             str_id, size_arg, rounding, [](ImDrawList* drawList, ImVec2 center, ImVec2 size, ImU32 color) {
@@ -158,7 +159,7 @@ public:
         ImTextureID textureId,
         const ImVec2& imageSize,
         const ImVec2& size_arg = ImVec2(0, 0),
-        float rounding = DEFAULT_ROUNDING,
+        float rounding = EDITOR_THEME.ButtonRounding,
         const ImVec2& uv0 = ImVec2(0, 0),
         const ImVec2& uv1 = ImVec2(1, 1),
         const ImVec4& tint = ImVec4(1, 1, 1, 1)
@@ -551,15 +552,16 @@ private:
     {
         const ImVec2 maxPos(pos.x + size.x, pos.y + size.y);
         const ImVec4 base = COLOR_BUTTON_DEFAULT;
+        const float relief = EDITOR_THEME.ButtonRelief;
 
         // Le survol reste le seul changement d'état visible
         const float lift = hovered ? 0.045f : 0.0f;
         const ImVec4 borderCol = hovered ? COLOR_HOVERED_DEFAULT : COLOR_BORDER_DEFAULT;
 
         // Amplitude du dégradé conservée dans tous les états, sinon le bouton s'aplatit au survol
-        constexpr float GRADIENT_SPREAD = 0.045f;
-        const ImU32 colTop = ToImU32(Shade(base, lift + GRADIENT_SPREAD));
-        const ImU32 colBottom = ToImU32(Shade(base, lift - GRADIENT_SPREAD));
+        const float gradientSpread = 0.045f * relief;
+        const ImU32 colTop = ToImU32(Shade(base, lift + gradientSpread));
+        const ImU32 colBottom = ToImU32(Shade(base, lift - gradientSpread));
 
         // 1. Fond, rentré d'un demi-contour pour rester à l'intérieur du trait
         const float halfBorder = BORDER_THICKNESS * 0.5f;
@@ -573,14 +575,19 @@ private:
         drawList->AddRectFilled(
             ImVec2(bgMin.x, bgMax.y - shadowH),
             bgMax,
-            ToImU32(ImVec4(0.0f, 0.0f, 0.0f, 0.28f)),
+            ToImU32(ImVec4(0.0f, 0.0f, 0.0f, 0.28f * relief)),
             bgRounding,
             ImDrawFlags_RoundCornersBottom
         );
 
         // 3. Biseau clair sur l'arête haute
         AddInnerEdge(
-            drawList, bgMin.x, bgMax.x, bgMin.y + BEVEL_THICKNESS * 0.5f, ToImU32(Shade(base, 0.16f)), bgRounding
+            drawList,
+            bgMin.x,
+            bgMax.x,
+            bgMin.y + BEVEL_THICKNESS * 0.5f,
+            ToImU32(Shade(base, ImMax(lift, 0.16f * relief))),
+            bgRounding
         );
 
         // 4. Contour extérieur

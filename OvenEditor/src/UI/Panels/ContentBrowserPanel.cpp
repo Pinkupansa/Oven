@@ -32,6 +32,7 @@ void ContentBrowserPanel::OnImGuiRender()
         auto relativePath = std::filesystem::relative(p, s_AssetsPath);
         ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0, 0, 0, 0));
         ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(0, 0, 0, 0));
+        ImGui::PushStyleColor(ImGuiCol_BorderShadow, ImVec4(0, 0, 0, 0));
         ImGui::ImageButton(
             p.path().filename().c_str(),
             (ImTextureID)(p.is_directory() ? m_IconTheme.FolderIcon->GetRendererID() : GetFileIcon(p)->GetRendererID()),
@@ -50,7 +51,7 @@ void ContentBrowserPanel::OnImGuiRender()
             ImGui::SetDragDropPayload("CONTENT_BROWSER_ITEM", itemPath, sizeInBytes, ImGuiCond_Once);
             ImGui::EndDragDropSource();
         }
-        ImGui::PopStyleColor(2);
+        ImGui::PopStyleColor(3);
 
         if (ImGui::IsItemHovered() && ImGui::IsMouseClicked(ImGuiMouseButton_Left)) {}
         if (ImGui::IsItemHovered() && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
@@ -76,7 +77,9 @@ void ContentBrowserPanel::OnAttach()
     m_IconTheme.FolderIcon = Texture2D::Create("OvenEditor/resources/icons/folder.png");
     m_IconTheme.ImageIcon = Texture2D::Create("OvenEditor/resources/icons/image.png");
     m_IconTheme.PrefabIcon = Texture2D::Create("OvenEditor/resources/icons/object.png");
-    m_IconTheme.ScriptIcon = Texture2D::Create("OvenEditor/resources/icons/cpp.png");
+    m_IconTheme.CppIcon = Texture2D::Create("OvenEditor/resources/icons/cpp.png");
+    m_IconTheme.HeaderIcon = Texture2D::Create("OvenEditor/resources/icons/header.png");
+    m_IconTheme.CSharpIcon = Texture2D::Create("OvenEditor/resources/icons/csharp.png");
     m_IconTheme.DefaultIcon = Texture2D::Create("OvenEditor/resources/icons/default.png");
     m_IconTheme.SceneIcon = Texture2D::Create("OvenEditor/resources/icons/scene.png");
 }
@@ -92,9 +95,17 @@ Ref<Texture2D> ContentBrowserPanel::GetFileIcon(std::filesystem::path path)
     {
         return m_IconTheme.PrefabIcon;
     }
-    if (extension == ".cpp" || extension == ".cs" || extension == ".h" || extension == ".hpp")
+    if (extension == ".cpp")
     {
-        return m_IconTheme.ScriptIcon;
+        return m_IconTheme.CppIcon;
+    }
+    if (extension == ".h" || extension == ".hpp")
+    {
+        return m_IconTheme.HeaderIcon;
+    }
+    if (extension == ".cs")
+    {
+        return m_IconTheme.CSharpIcon;
     }
     if (extension == ".oven")
     {

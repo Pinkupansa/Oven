@@ -47,6 +47,7 @@ void EditorLayer::OnImGuiRender()
     float minWinSizeX = style.WindowMinSize.x;
     style.WindowMinSize.x = 200.0f;
     ImGui::DockSpaceOverViewport(0, ImGui::GetMainViewport(), ImGuiDockNodeFlags_PassthruCentralNode);
+    const EditorTheme* selectedTheme = nullptr;
     // 2. Créer la barre de menu principale
     if (ImGui::BeginMainMenuBar())
     {
@@ -61,11 +62,28 @@ void EditorLayer::OnImGuiRender()
 
             ImGui::EndMenu();
         }
+        if (ImGui::BeginMenu("Theme"))
+        {
+            for (const EditorTheme* theme : EDITOR_THEMES)
+            {
+                if (ImGui::MenuItem(theme->Name, nullptr, theme == &EditorTheme::Current()))
+                    selectedTheme = theme;
+            }
+            ImGui::EndMenu();
+        }
         ImGui::Separator();
     }
     ImGui::EndMainMenuBar();
 
     style.WindowMinSize.x = minWinSizeX;
+
+    // Applied outside of any window: ImGui restores pushed style values when a window ends.
+    if (selectedTheme)
+    {
+        EditorTheme::SetCurrent(*selectedTheme);
+        ApplyTheme();
+    }
+
     auto stats = Renderer2D::GetStats();
     ImGui::Begin("Renderer2D Stats");
     UIUtils::PanelContentSeparator();
@@ -229,9 +247,11 @@ void EditorLayer::OpenScene(std::string& filepath)
     if (!filepath.empty())
     {
         StopRuntime();
-        m_Context.SetActiveScene(CreateRef<Scene>());
-        SceneSerializer serializer(m_Context.GetActiveScene());
+        m_EditorScene = CreateRef<Scene>();
+        SceneSerializer serializer(m_EditorScene);
         serializer.Deserialize(filepath);
+
+        m_Context.SetActiveScene(m_EditorScene);
         OnSceneChange();
     }
 }
@@ -242,9 +262,11 @@ void EditorLayer::OpenScene(const std::filesystem::path& filepath)
     if (!filepath.empty())
     {
         StopRuntime();
-        m_Context.SetActiveScene(CreateRef<Scene>());
-        SceneSerializer serializer(m_Context.GetActiveScene());
-        serializer.Deserialize(filepath.string());
+        m_EditorScene = CreateRef<Scene>();
+        SceneSerializer serializer(m_EditorScene);
+        serializer.Deserialize(filepath);
+
+        m_Context.SetActiveScene(m_EditorScene);
         OnSceneChange();
     }
 }
@@ -270,19 +292,27 @@ void EditorLayer::OnSceneChange()
 void EditorLayer::SetDefaultTheme()
 {
     ImGuiIO& io = ImGui::GetIO();
-    io.Fonts->AddFontFromFileTTF("OvenEditor/resources/fonts/Tahoma/static/Tahoma-Bold.ttf", 14.0f);
-    io.FontDefault = io.Fonts->AddFontFromFileTTF("OvenEditor/resources/fonts/Tahoma/static/Tahoma-Regular.ttf", 14.0f);
+    io.Fonts->AddFontFromFileTTF("OvenEditor/resources/fonts/Tahoma/static/Tahoma-Bold.ttf", 16.0f);
+    io.FontDefault = io.Fonts->AddFontFromFileTTF("OvenEditor/resources/fonts/Tahoma/static/Tahoma-Regular.ttf", 16.0f);
     io.Fonts->Build();
+
+    ApplyTheme();
+}
+
+void EditorLayer::ApplyTheme()
+{
+    const EditorTheme& theme = EditorTheme::Current();
+    ImGuiIO& io = ImGui::GetIO();
     ImGuiStyle& style = ImGui::GetStyle();
     ImVec4* colors = style.Colors;
     // Geometry
-    style.WindowRounding = 2.0f;
-    style.ChildRounding = 2.0f;
+    style.WindowRounding = theme.Rounding;
+    style.ChildRounding = theme.Rounding;
     style.FrameRounding = 0.0f;
-    style.PopupRounding = 2.0f;
-    style.ScrollbarRounding = 2.0f;
-    style.GrabRounding = 2.0f;
-    style.TabRounding = 2.0f;
+    style.PopupRounding = theme.Rounding;
+    style.ScrollbarRounding = theme.Rounding;
+    style.GrabRounding = theme.Rounding;
+    style.TabRounding = theme.Rounding;
 
     style.WindowBorderSize = 1.0f;
     style.ChildBorderSize = 1.0f;
@@ -292,9 +322,9 @@ void EditorLayer::SetDefaultTheme()
     style.TabBarBorderSize = 1.0f; // border along the bottom of the tab strip itself
 
     style.FramePadding = ImVec2(6.0f, 4.0f);
-    style.WindowPadding = ImVec2(8.0f, 8.0f);
-    style.ItemSpacing = ImVec2(6.0f, 6.0f);
-    style.DockingSeparatorSize = 1.0f;
+    style.WindowPadding = theme.WindowPadding;
+    style.ItemSpacing = theme.ItemSpacing;
+    style.DockingSeparatorSize = theme.JointSize;
 
     // Misc
     style.WindowMenuButtonPosition = ImGuiDir_None;
@@ -331,8 +361,8 @@ void EditorLayer::SetDefaultTheme()
     // Tabs and navigation
     colors[ImGuiCol_Tab] = COLOR_TAB_BG; // Onglet inactif : manquait
     colors[ImGuiCol_TabHovered] = COLOR_HOVERED_DEFAULT;
-    colors[ImGuiCol_TabActive] = COLOR_HOVERED_DEFAULT;
-    colors[ImGuiCol_TabUnfocused] = COLOR_TAB_TITLE_BG;
+    colors[ImGuiCol_TabActive] = COLOR_TAB_TITLE_BG;
+    colors[ImGuiCol_TabUnfocused] = COLOR_TAB_BG;
     colors[ImGuiCol_TabUnfocusedActive] = COLOR_TAB_TITLE_BG;
     // Les deux traits qui apparaissaient en bleu au-dessus du titre :
     colors[ImGuiCol_TabSelectedOverline] = COLOR_TAB_OVERLINE;              // [1.91+]
@@ -352,8 +382,8 @@ void EditorLayer::SetDefaultTheme()
 
     // Buttons
     colors[ImGuiCol_Button] = COLOR_BUTTON_DEFAULT;
-    colors[ImGuiCol_ButtonHovered] = COLOR_HOVERED_DEFAULT;
-    colors[ImGuiCol_ButtonActive] = COLOR_HOVERED_DEFAULT;
+    colors[ImGuiCol_ButtonHovered] = COLOR_BUTTON_HOVERED;
+    colors[ImGuiCol_ButtonActive] = COLOR_BUTTON_PRESSED;
 
     // Controls
     colors[ImGuiCol_CheckMark] = COLOR_CHECKMARK;
@@ -393,7 +423,7 @@ void EditorLayer::SetDefaultTheme()
     colors[ImGuiCol_NavWindowingDimBg] = COLOR_NAV_WINDOWING_DIM_BG;        // Manquait
     colors[ImGuiCol_DragDropTarget] = COLOR_DRAG_DROP_TARGET;               // Manquait
     colors[ImGuiCol_ModalWindowDimBg] = COLOR_MODAL_DIM_BG;
-    colors[ImGuiCol_InputTextCursor] = COLOR_TEXT_SELECTED;
+    colors[ImGuiCol_InputTextCursor] = COLOR_TEXT_CURSOR;
     colors[ImGuiCol_CheckboxSelectedBg] = COLOR_INPUT_FIELD_DEFAULT;
 
     colors[ImGuiCol_MenuBarBg] = COLOR_MENU_BAR;

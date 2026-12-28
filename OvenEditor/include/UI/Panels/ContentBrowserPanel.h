@@ -18,7 +18,9 @@ private:
     struct IconTheme
     {
         Ref<Texture2D> FolderIcon;
-        Ref<Texture2D> ScriptIcon;
+        Ref<Texture2D> CppIcon;
+        Ref<Texture2D> HeaderIcon;
+        Ref<Texture2D> CSharpIcon;
         Ref<Texture2D> ImageIcon;
         Ref<Texture2D> PrefabIcon;
         Ref<Texture2D> SceneIcon;

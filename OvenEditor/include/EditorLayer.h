@@ -21,6 +21,7 @@ public:
 private:
     friend class ScenePanel;
     void SetDefaultTheme();
+    void ApplyTheme();
     bool OnKeyTyped(KeyPressedEvent& e);
     bool OnSceneOpenRequested(SceneOpenRequestedEvent& e);
     bool OnSceneStateChange(SceneStateChangeEvent& e);
@@ -42,6 +43,8 @@ private:
     Ref<Texture2D> m_SpriteSheet;
     Ref<SubTexture2D> m_DirtTexture;
     Ref<SubTexture2D> m_WaterTexture;
+
+    Ref<Scene> m_EditorScene, m_RuntimeScene;
 
     uint32_t m_MapWidth, m_MapHeight;
 
