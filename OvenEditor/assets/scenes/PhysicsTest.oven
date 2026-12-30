@@ -29,20 +29,24 @@ Entities:
       Color: [0.426160336, 0.861988008, 1, 1]
       TilingFactor: [1, 1]
     RigidbodyComponent:
-      Type: 2
-      LinearDamping: 0
-      AngularDamping: 0
-      GravityScale: 1
-      FixedRotation: false
+      Specs:
+        Type: 2
+        LinearDamping: 0
+        AngularDamping: 0
+        GravityScale: 1
+        FixedRotation: false
     ColliderComponent:
-      Shape: 0
-      HalfExtents: [0.5, 0.5]
+      Geometry:
+        Type: 0
+        Value:
+          HalfExtents: [0.5, 0.5]
       Offset: [0, 0]
       Rotation: 0
-      Density: 1
-      Friction: 0
-      Restitution: 1
-      IsTrigger: false
+      Specs:
+        Density: 1
+        Friction: 0
+        Restitution: 1
+        IsTrigger: false
   - Entity: 15412227825147235032
     NameComponent:
       Name: Floor
@@ -54,14 +58,17 @@ Entities:
       Color: [1, 0.544303775, 0.544303775, 1]
       TilingFactor: [1, 1]
     ColliderComponent:
-      Shape: 0
-      HalfExtents: [0.5, 0.5]
+      Geometry:
+        Type: 0
+        Value:
+          HalfExtents: [0.5, 0.5]
       Offset: [0, 0]
       Rotation: 0
-      Density: 1
-      Friction: 1
-      Restitution: 1
-      IsTrigger: false
+      Specs:
+        Density: 1
+        Friction: 1
+        Restitution: 1
+        IsTrigger: false
   - Entity: 6380298667728384598
     NameComponent:
       Name: Right
@@ -73,14 +80,17 @@ Entities:
       Color: [1, 0.540084362, 0.540084362, 1]
       TilingFactor: [1, 1]
     ColliderComponent:
-      Shape: 0
-      HalfExtents: [0.5, 0.5]
+      Geometry:
+        Type: 0
+        Value:
+          HalfExtents: [0.5, 0.5]
       Offset: [0, 0]
       Rotation: 0
-      Density: 1
-      Friction: 0
-      Restitution: 1
-      IsTrigger: false
+      Specs:
+        Density: 1
+        Friction: 0
+        Restitution: 1
+        IsTrigger: false
   - Entity: 15849521922777580701
     NameComponent:
       Name: Left
@@ -92,14 +102,17 @@ Entities:
       Color: [1, 0.531645536, 0.531645536, 1]
       TilingFactor: [1, 1]
     ColliderComponent:
-      Shape: 0
-      HalfExtents: [0.5, 0.5]
+      Geometry:
+        Type: 0
+        Value:
+          HalfExtents: [0.5, 0.5]
       Offset: [0, 0]
       Rotation: 0
-      Density: 1
-      Friction: 0
-      Restitution: 1
-      IsTrigger: false
+      Specs:
+        Density: 1
+        Friction: 0
+        Restitution: 1
+        IsTrigger: false
   - Entity: 2604132938247330238
     NameComponent:
       Name: Top
@@ -111,11 +124,14 @@ Entities:
       Color: [0.966244698, 0.452544957, 0.452544957, 1]
       TilingFactor: [1, 1]
     ColliderComponent:
-      Shape: 0
-      HalfExtents: [0.5, 0.5]
+      Geometry:
+        Type: 0
+        Value:
+          HalfExtents: [0.5, 0.5]
       Offset: [0, 0]
       Rotation: 0
-      Density: 1
-      Friction: 0
-      Restitution: 1
-      IsTrigger: false
+      Specs:
+        Density: 1
+        Friction: 0
+        Restitution: 1
+        IsTrigger: false

@@ -1,14 +1,27 @@
 #pragma once
+#include "Oven/Scene/Describable.h"
 #include "Oven/Physics/PhysicsTransform2D.h"
 #include <variant>
 
 namespace Oven
 {
-struct BoxGeometry2D
-{ glm::vec2 HalfExtents = {0.5f, 0.5f}; };
+struct BoxGeometry2D : public Describable
+{
+    OVEN_SERIALIZE glm::vec2 HalfExtents = {0.5f, 0.5f};
 
-struct CircleGeometry2D
-{ float Radius = 0.5f; };
+    BoxGeometry2D() = default;
+    explicit BoxGeometry2D(glm::vec2 halfExtents) : HalfExtents(halfExtents) {}
+    void DescribeFields(const FieldCallback& visitField) override; // generated
+};
+
+struct CircleGeometry2D : public Describable
+{
+    OVEN_SERIALIZE float Radius = 0.5f;
+
+    CircleGeometry2D() = default;
+    explicit CircleGeometry2D(float radius) : Radius(radius) {}
+    void DescribeFields(const FieldCallback& visitField) override; // generated
+};
 
 using ColliderGeometry2D = std::variant<BoxGeometry2D, CircleGeometry2D>;
 

@@ -204,16 +204,18 @@ bool EditorLayer::OnSceneOpenRequested(SceneOpenRequestedEvent& e)
 bool EditorLayer::OnSceneStateChange(SceneStateChangeEvent& e)
 {
     m_Context.SetSceneState(e.GetSceneState());
+
     switch (e.GetSceneState())
     {
         case SceneState::Play: {
-
+            m_Context.SetActiveScene(Scene::Copy(m_EditorScene));
             m_Context.GetActiveScene()->OnRuntimeStart();
             break;
         }
 
         default: {
             m_Context.GetActiveScene()->OnRuntimeStop();
+            m_Context.SetActiveScene(m_EditorScene);
             break;
         }
     }
@@ -231,7 +233,9 @@ void EditorLayer::StopRuntime()
 void EditorLayer::NewScene()
 {
     StopRuntime();
-    m_Context.SetActiveScene(CreateRef<Scene>());
+    m_EditorScene = CreateRef<Scene>();
+
+    m_Context.SetActiveScene(m_EditorScene);
     OnSceneChange();
 }
 

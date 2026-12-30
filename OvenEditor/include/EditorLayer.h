@@ -44,7 +44,7 @@ private:
     Ref<SubTexture2D> m_DirtTexture;
     Ref<SubTexture2D> m_WaterTexture;
 
-    Ref<Scene> m_EditorScene, m_RuntimeScene;
+    Ref<Scene> m_EditorScene;
 
     uint32_t m_MapWidth, m_MapHeight;
 

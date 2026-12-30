@@ -35,20 +35,22 @@ public:
 
     void SetViewportSize(uint32_t width, uint32_t height);
 
-    void DescribeFields(const FieldCallback& visitField) override;
+    void DescribeFields(const FieldCallback& visitField) override; // generated
     void OnFieldsChanged() override { RecalculateProjection(); }
 
 private:
     void RecalculateProjection();
 
 private:
-    ProjectionType m_ProjectionType = ProjectionType::Orthographic;
+    OVEN_SERIALIZE ProjectionType m_ProjectionType = ProjectionType::Orthographic;
 
-    float m_OrthographicSize = 10.0f;
-    float m_OrthographicNear = -1.0f, m_OrthographicFar = 1.0f;
+    OVEN_SERIALIZE float m_OrthographicSize = 10.0f;
+    OVEN_SERIALIZE float m_OrthographicNear = -1.0f;
+    OVEN_SERIALIZE float m_OrthographicFar = 1.0f;
 
-    float m_PerspectiveFOV = glm::radians(45.0f);
-    float m_PerspectiveNear = 0.01f, m_PerspectiveFar = 1000.0f;
+    OVEN_SERIALIZE float m_PerspectiveFOV = glm::radians(45.0f);
+    OVEN_SERIALIZE float m_PerspectiveNear = 0.01f;
+    OVEN_SERIALIZE float m_PerspectiveFar = 1000.0f;
 
     float m_AspectRatio = 16.0f / 9.0f;
 };

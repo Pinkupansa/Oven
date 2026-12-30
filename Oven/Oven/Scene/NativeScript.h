@@ -1,16 +1,16 @@
 #pragma once
+#include "Oven/Scene/Describable.h"
 #include "Oven/Scene/Entity.h"
 
 namespace Oven
 {
-class NativeScript
+// The derived classes must contain OVEN_SCRIPT.
+class NativeScript : public Describable
 {
 public:
     template <typename T> T& GetComponent() { return m_Entity.GetComponent<T>(); }
 
     template <typename T> T& AddComponent() { return m_Entity.AddComponent<T>(); }
-
-    virtual ~NativeScript() {}
 
 protected:
     virtual void OnCreate() {}

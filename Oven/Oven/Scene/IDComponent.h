@@ -5,12 +5,11 @@ namespace Oven
 {
 struct IDComponent : public Component
 {
-    UUID ID;
+    OVEN_COMPONENT
+
+    UUID ID; // the key of the entity in the scene file, not a field
     IDComponent() = default;
     IDComponent(const UUID& id) : ID(id) {};
-
-    // The ID is the key of the entity in the scene file, not a field.
-    void DescribeFields(const FieldCallback&) override {}
 };
 } // namespace Oven
 // namespace Oven

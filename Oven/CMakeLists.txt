@@ -129,6 +129,8 @@ add_library(OvenEngine STATIC
     ${ENGINE_HEADERS}
 )
 
+oven_generate_types(OvenEngine Oven)
+
 target_precompile_headers(OvenEngine PRIVATE Oven/ovenpch.h)
 
 target_include_directories(OvenEngine

@@ -29,8 +29,7 @@ void ScenePhysics2D::OnColliderAdded(const Entity& entity)
         auto& transform = entity.GetComponent<TransformComponent>();
         auto& collider = entity.GetComponent<ColliderComponent>();
 
-        PhysicsTransform2D local = collider.LocalTransform;
-        local.Position *= glm::vec2(transform.Scale);
+        const PhysicsTransform2D local = {collider.Offset * glm::vec2(transform.Scale), collider.Rotation};
 
         BodyHandle2D bodyHandle = GetOrCreateBodyHandle(entity);
         collider.Handle = m_PhysicsBackend->AddCollider(

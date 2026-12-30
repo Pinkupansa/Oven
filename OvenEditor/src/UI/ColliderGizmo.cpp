@@ -92,12 +92,12 @@ bool ColliderGizmo::OnImGuiRender(
     }
 
     const BodyPlane plane = {viewport, transform.Translation, transform.Rotation.z};
-    const float rotation = collider.LocalTransform.Rotation;
+    const float rotation = collider.Rotation;
     auto* box = std::get_if<BoxGeometry2D>(&collider.Geometry);
     auto* circle = std::get_if<CircleGeometry2D>(&collider.Geometry);
     const float circleScale = glm::max(absScale.x, absScale.y); // same rule as Scaled() in ColliderGeometry2D.h
 
-    glm::vec2 center = collider.LocalTransform.Position * scale;
+    glm::vec2 center = collider.Offset * scale;
     glm::vec2 extents = box ? box->HalfExtents * absScale : glm::vec2(circle->Radius * circleScale);
     const std::span<const glm::vec2> handles =
         box ? std::span<const glm::vec2>(kBoxHandles) : std::span<const glm::vec2>(kCircleHandles);
@@ -172,7 +172,7 @@ bool ColliderGizmo::OnImGuiRender(
             extents = glm::vec2(glm::max(Snap(radius, snap), kMinSize));
             circle->Radius = extents.x / circleScale;
         }
-        collider.LocalTransform.Position = center / scale;
+        collider.Offset = center / scale;
     }
 
     // Drawing

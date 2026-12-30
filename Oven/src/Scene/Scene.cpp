@@ -4,6 +4,7 @@
 #include "Oven/Scene/Entity.h"
 #include "Oven/Scene/NativeScript.h"
 #include "Oven/Scene/ScenePhysics2D.h"
+#include "Oven/Scene/TypeRegistry.h"
 #include <glm/glm.hpp>
 
 namespace Oven
@@ -11,6 +12,32 @@ namespace Oven
 Scene::Scene() {}
 
 Scene::~Scene() {}
+
+Ref<Scene> Scene::Copy(Ref<Scene> other)
+{
+    Ref<Scene> newScene = CreateRef<Scene>();
+    newScene->m_ViewportWidth = other->m_ViewportWidth;
+    newScene->m_ViewportHeight = other->m_ViewportHeight;
+
+    auto& srcSceneRegistry = other->m_Registry;
+    auto idView = srcSceneRegistry.view<IDComponent>();
+
+    for (auto it = idView.rbegin(); it != idView.rend(); ++it) // keeps the order of the entities
+    {
+        Entity oldE = {*it, other.get()};
+        Entity newE = newScene->CreateEntityWithUUID(oldE.GetUUID());
+
+        for (const auto& type : TypeRegistry::Get().Components)
+        {
+            if (!oldE.HasComponent(type.Id) || type.Name == "NativeScriptComponent")
+                continue;
+
+            Component& newC = newE.HasComponent(type.Id) ? newE.GetComponent(type.Id) : newE.AddComponent(type.Id);
+            Describable::Copy(oldE.GetComponent(type.Id), newC);
+        }
+    }
+    return newScene;
+}
 
 Entity Scene::CreateEntity(const std::string& name) { return CreateEntityWithUUID(UUID(), name); }
 

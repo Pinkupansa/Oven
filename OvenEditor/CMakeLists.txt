@@ -8,6 +8,8 @@ add_executable(OvenEditor
     ${OvenEditor_SOURCES}
 )
 
+oven_generate_types(OvenEditor include src)
+
 target_include_directories(OvenEditor PRIVATE include)
 
 target_link_libraries(OvenEditor

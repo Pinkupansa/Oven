@@ -5,12 +5,12 @@ namespace Oven
 class NativeScript;
 struct NativeScriptComponent : public Component
 {
+    OVEN_COMPONENT
+
     NativeScript* Instance = nullptr;
 
     NativeScript* (*Instantiate)(); // type instanciation on scene play
     void (*DestroyInstance)(NativeScriptComponent*);
-
-    void DescribeFields(const FieldCallback&) override {}
 
     template <typename T> void Bind()
     {

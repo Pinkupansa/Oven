@@ -46,5 +46,6 @@ endforeach()
 # -----------------------------
 # Subprojects
 # -----------------------------
+include(Oven/tools/OvenTypes.cmake)
 add_subdirectory(Oven)
 add_subdirectory(OvenEditor)

@@ -136,13 +136,11 @@ BodySpecs2D CrumbsBackend2D::GetBodySpecs(BodyId2D bodyId) const
 {
     Crumbs2D::Body body = m_World->GetBody(bodyId.Value);
 
-    return {
-        body.IsStatic() ? BodyType2D::Static : BodyType2D::Dynamic,
-        body.GetLinearDrag(),
-        body.GetAngularDrag(),
-        1,
-        false
-    };
+    BodySpecs2D specs;
+    specs.Type = body.IsStatic() ? BodyType2D::Static : BodyType2D::Dynamic;
+    specs.LinearDamping = body.GetLinearDrag();
+    specs.AngularDamping = body.GetAngularDrag();
+    return specs;
 }
 
 void CrumbsBackend2D::SetBodySpecs(BodyId2D bodyId, const BodySpecs2D& specs)
@@ -276,7 +274,12 @@ BodyId2D CrumbsBackend2D::GetColliderBody(ColliderId2D colliderId) const
 ColliderSpecs2D CrumbsBackend2D::GetColliderSpecs(ColliderId2D colliderId) const
 {
     Crumbs2D::Collider collider = m_World->GetCollider(colliderId.Value);
-    return {1.0f, collider.GetFrictionCoefficient(), collider.GetBounciness(), collider.GetIsTrigger()};
+
+    ColliderSpecs2D specs;
+    specs.Friction = collider.GetFrictionCoefficient();
+    specs.Restitution = collider.GetBounciness();
+    specs.IsTrigger = collider.GetIsTrigger();
+    return specs;
 }
 
 void CrumbsBackend2D::SetColliderSpecs(ColliderId2D colliderId, const ColliderSpecs2D& specs)

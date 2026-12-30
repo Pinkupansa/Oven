@@ -6,7 +6,7 @@
 #include "Oven/Scene/SceneSerializer.h"
 #include "Oven/Scene/Entity.h"
 #include "Oven/Scene/Components.h"
-#include "Oven/Scene/Describable.h"
+#include "Oven/Scene/TypeRegistry.h"
 template <typename T>
 concept SerializableObject = requires(T& object) { object.Describe([](char* name, auto& value) {}); };
 
@@ -114,36 +114,31 @@ static void SerializeDescribable(YAML::Emitter& out, Describable& describable)
     out << YAML::BeginMap; // before the lambda
     FieldCallback SerializeField = [&](const char* name, FieldRef field) {
         out << YAML::Key << name << YAML::Value; // first line of the lambda
-        std::visit(
-
-            [&]<typename T>(T* value) {
-                if constexpr (std::is_same_v<T, Describable>)
-                    SerializeDescribable(out, *value); // nested object
-                else
-                    out << *value; // bool, int, float, string, vec2...
-            },
-            field
-        );
+        field.Visit([&]<typename T>(T* value) {
+            if constexpr (std::is_same_v<T, Describable>)
+                SerializeDescribable(out, *value); // nested object
+            else
+                out << *value; // bool, int, float, string, vec2...
+        });
     };
 
     describable.DescribeFields(SerializeField);
     out << YAML::EndMap; // after DescribeFields
 }
 
-static void SerializeEntity(YAML::Emitter& out, entt::registry& registry, Entity& entity)
+static void SerializeEntity(YAML::Emitter& out, Entity& entity)
 {
     OVEN_CORE_ASSERT(entity.HasComponent<IDComponent>(), "Entity does not have UUID !");
     out << YAML::BeginMap;
     out << YAML::Key << "Entity" << YAML::Value << entity.GetUUID();
 
-    for (auto [id, storage] : registry.storage())
+    for (const auto& type : TypeRegistry::Get().Components)
     {
-        const std::string name = ShortName(storage.info().name());
-        if (!storage.contains(entity) || name == "IDComponent" || name == "NativeScriptComponent")
+        if (!entity.HasComponent(type.Id) || type.Name == "IDComponent" || type.Name == "NativeScriptComponent")
             continue;
 
-        out << YAML::Key << name << YAML::Value;
-        SerializeDescribable(out, *static_cast<Component*>(storage.value(entity)));
+        out << YAML::Key << type.Name << YAML::Value;
+        SerializeDescribable(out, entity.GetComponent(type.Id));
     }
     out << YAML::EndMap;
 }
@@ -160,7 +155,7 @@ void SceneSerializer::Serialize(const std::string& filepath)
         Entity entity = {entHandle, m_Scene.get()};
         if (!entity)
             return;
-        SerializeEntity(out, m_Scene->m_Registry, entity);
+        SerializeEntity(out, entity);
     }
 
     out << YAML::EndSeq;
@@ -180,15 +175,12 @@ static void DeserializeDescribable(const YAML::Node& node, Describable& describa
         if (!child)
             return;
 
-        std::visit(
-            [&]<typename T>(T* value) {
-                if constexpr (std::is_same_v<T, Describable>)
-                    DeserializeDescribable(child, *value); // nested object
-                else
-                    *value = child.as<T>(); // bool, int, float, string, vec2...
-            },
-            field
-        );
+        field.Visit([&]<typename T>(T* value) {
+            if constexpr (std::is_same_v<T, Describable>)
+                DeserializeDescribable(child, *value); // nested object
+            else
+                *value = child.as<T>(); // bool, int, float, string, vec2...
+        });
     };
     describable.DescribeFields(DeserializeField);
     describable.OnFieldsChanged();
@@ -204,15 +196,14 @@ static void DeserializeEntity(const YAML::Node& node, Entity& entity)
         if (name == "Entity")
             continue;
 
-        const auto it = Component::Registry().find(name);
-        if (it == Component::Registry().end())
+        const auto* type = TypeRegistry::Get().FindComponent(name);
+        if (!type)
         {
             OVEN_CORE_WARN("Unknown component '{0}' ignored", name);
             continue;
         }
 
-        const AddFunction addComponent = it->second;
-        DeserializeDescribable(entry.second, addComponent(entity));
+        DeserializeDescribable(entry.second, type->Add(entity));
     }
 
     // The editor expects every entity to have these two.

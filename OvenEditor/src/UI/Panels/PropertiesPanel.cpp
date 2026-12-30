@@ -1,12 +1,30 @@
 #include "UI/Panels/PropertiesPanel.h"
 #include "imgui.h"
+#include <cctype>
 #include <cstring> // En C++
 #include <glm/gtc/type_ptr.hpp>
 #include "UI/UIUtils.h"
+#include "Oven/Scene/TypeRegistry.h"
 #include <filesystem>
 
 namespace Oven
 {
+static std::string DisplayName(std::string typeName) // "SpriteRendererComponent" -> "Sprite Renderer"
+{
+    constexpr std::string_view suffix = "Component";
+    if (typeName.ends_with(suffix))
+        typeName.resize(typeName.size() - suffix.size());
+
+    std::string result;
+    for (const char letter : typeName)
+    {
+        if (std::isupper(letter) && !result.empty() && std::islower(result.back()))
+            result += ' ';
+        result += letter;
+    }
+    return result;
+}
+
 void PropertiesPanel::OnImGuiRender()
 {
     ImGui::Begin("Properties");
@@ -21,25 +39,17 @@ void PropertiesPanel::OnImGuiRender()
 
         if (ImGui::BeginPopup("AddComponent"))
         {
-            if (UIUtils::MenuItem("Camera"))
+            for (const auto& type : TypeRegistry::Get().Components)
             {
-                entity.AddComponent<CameraComponent>();
-                ImGui::CloseCurrentPopup();
-            }
-            if (UIUtils::MenuItem("Sprite Renderer"))
-            {
-                entity.AddComponent<SpriteRendererComponent>();
-                ImGui::CloseCurrentPopup();
-            }
-            if (UIUtils::MenuItem("Rigidbody"))
-            {
-                entity.AddComponent<RigidbodyComponent>();
-                ImGui::CloseCurrentPopup();
-            }
-            if (UIUtils::MenuItem("Collider"))
-            {
-                entity.AddComponent<ColliderComponent>();
-                ImGui::CloseCurrentPopup();
+                // TODO: list the scripts instead, once a NativeScriptComponent knows the name of its script
+                if (type.Name == "NativeScriptComponent" || entity.HasComponent(type.Id))
+                    continue;
+
+                if (UIUtils::MenuItem(DisplayName(type.Name).c_str()))
+                {
+                    entity.AddComponent(type.Id);
+                    ImGui::CloseCurrentPopup();
+                }
             }
 
             ImGui::EndPopup();
@@ -199,10 +209,10 @@ void PropertiesPanel::DrawSelectionComponents()
             }
 
             // Placement relative to the entity
-            UIUtils::DrawVec2Control("Offset", component.LocalTransform.Position, 0.0f, columnWidth, dragSpeed);
-            float rotation = glm::degrees(component.LocalTransform.Rotation);
+            UIUtils::DrawVec2Control("Offset", component.Offset, 0.0f, columnWidth, dragSpeed);
+            float rotation = glm::degrees(component.Rotation);
             if (UIUtils::DrawFloatControl("Rotation", rotation, 0.0f, columnWidth, 1.0f))
-                component.LocalTransform.Rotation = glm::radians(rotation);
+                component.Rotation = glm::radians(rotation);
 
             // Material
             if (UIUtils::DrawFloatControl("Friction", component.Specs.Friction, 0.6f, columnWidth, dragSpeed))

@@ -30,20 +30,6 @@ void SceneCamera::SetViewportSize(uint32_t width, uint32_t height)
     RecalculateProjection();
 }
 
-void SceneCamera::DescribeFields(const FieldCallback& visitField)
-{
-    int projectionType = static_cast<int>(m_ProjectionType);
-    visitField("ProjectionType", &projectionType);
-    m_ProjectionType = static_cast<ProjectionType>(projectionType);
-
-    visitField("PerspectiveFOV", &m_PerspectiveFOV);
-    visitField("PerspectiveNear", &m_PerspectiveNear);
-    visitField("PerspectiveFar", &m_PerspectiveFar);
-    visitField("OrthographicSize", &m_OrthographicSize);
-    visitField("OrthographicNear", &m_OrthographicNear);
-    visitField("OrthographicFar", &m_OrthographicFar);
-}
-
 void SceneCamera::RecalculateProjection()
 {
 

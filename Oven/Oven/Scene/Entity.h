@@ -21,7 +21,6 @@ public:
     template <typename T, typename... Args> T& AddComponent(Args&&... args)
     {
         OVEN_CORE_ASSERT(!HasComponent<T>(), "Entity already has component !");
-        Component::Registered<T>; // self-registration
         T& component = m_Scene->m_Registry.emplace<T>(m_EntityHandle, std::forward<Args>(args)...);
         m_Scene->OnComponentAdded<T>(*this);
         return component;
@@ -39,6 +38,12 @@ public:
         m_Scene->m_Registry.remove<T>(m_EntityHandle);
         m_Scene->OnComponentRemoved<T>(*this);
     }
+
+    // Same as above for a type only known by its id, see TypeRegistry.
+    bool HasComponent(entt::id_type id) const;
+    Component& AddComponent(entt::id_type id);
+    Component& GetComponent(entt::id_type id) const;
+    void RemoveComponent(entt::id_type id); // does not call Scene::OnComponentRemoved
 
     UUID GetUUID() { return GetComponent<IDComponent>().ID; }
     operator bool() const { return m_EntityHandle != entt::null; }
