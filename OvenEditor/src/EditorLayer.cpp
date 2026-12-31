@@ -47,6 +47,7 @@ void EditorLayer::OnImGuiRender()
     float minWinSizeX = style.WindowMinSize.x;
     style.WindowMinSize.x = 200.0f;
     ImGui::DockSpaceOverViewport(0, ImGui::GetMainViewport(), ImGuiDockNodeFlags_PassthruCentralNode);
+    m_ShortcutManager.Update(m_Context.GetActivePanel());
     const EditorTheme* selectedTheme = nullptr;
     // 2. Créer la barre de menu principale
     if (ImGui::BeginMainMenuBar())
@@ -98,6 +99,7 @@ void EditorLayer::OnImGuiRender()
     ImGui::Text("Frametime : %f ms, (%d FPS)", Time::GetDeltaTime() * 1000, (uint32_t)(1.0f / Time::GetDeltaTime()));
     ImGui::End();
 
+    m_Context.SetActivePanel(nullptr); // the focused panel sets it again
     for (auto& panel : m_Panels)
     {
         panel->OnImGuiRender();
@@ -128,8 +130,30 @@ void EditorLayer::OnAttach()
     m_Panels.push_back(EditorPanel::CreatePanel<Toolbar>(&m_Context));
     m_Panels.back()->SetEventCallback(OVEN_BIND_EVENT_FN(EditorLayer::OnEvent));
 
+    AddShortcuts();
+
     NewScene(); // kept if the default scene cannot be opened
     OpenScene("OvenEditor/assets/scenes/SuperCube.oven");
+}
+
+void EditorLayer::AddShortcuts()
+{
+    auto selectTool = [this](TransformOperation tool) { return [this, tool] { m_Context.SetTransformOperation(tool); }; };
+    auto canSelectTool = [this] { return !m_Context.IsManipulatingEntity(); };
+
+    m_ShortcutManager.Add({
+        {.Key = OvenKey::N, .Ctrl = true, .Action = [this] { NewScene(); }},
+        {.Key = OvenKey::O, .Ctrl = true, .Action = [this] { OpenSceneDialog(); }},
+        {.Key = OvenKey::S, .Ctrl = true, .Action = [this] { SaveScene(); }},
+        {.Key = OvenKey::S, .Ctrl = true, .Shift = true, .Action = [this] { SaveSceneAsDialog(); }},
+
+        {.Key = OvenKey::T, .Condition = canSelectTool, .Action = selectTool(TransformOperation::TRANSLATE)},
+        {.Key = OvenKey::R, .Condition = canSelectTool, .Action = selectTool(TransformOperation::ROTATE)},
+        {.Key = OvenKey::S, .Condition = canSelectTool, .Action = selectTool(TransformOperation::SCALE)},
+    });
+
+    for (auto& panel : m_Panels)
+        m_ShortcutManager.Add(panel->GetShortcuts(), panel.get());
 }
 
 void EditorLayer::OnDetach() { OVEN_PROFILE_FUNCTION(); }
@@ -144,64 +168,7 @@ void EditorLayer::OnEvent(Event& e)
     EventDispatcher dispatcher(e);
 
     dispatcher.Dispatch<SceneOpenRequestedEvent>(OVEN_BIND_EVENT_FN(EditorLayer::OnSceneOpenRequested));
-    dispatcher.Dispatch<KeyPressedEvent>(OVEN_BIND_EVENT_FN(EditorLayer::OnKeyTyped));
     dispatcher.Dispatch<SceneStateChangeEvent>(OVEN_BIND_EVENT_FN(EditorLayer::OnSceneStateChange));
-}
-
-bool EditorLayer::OnKeyTyped(KeyPressedEvent& e)
-{
-    // Shortcuts
-    if (e.GetRepeatCount() > 0)
-        return false;
-
-    bool controlPressed = Input::KeyPressed(OvenKey::LeftControl) || Input::KeyPressed(OvenKey::RightControl);
-    bool shiftPressed = Input::KeyPressed(OvenKey::LeftShift) || Input::KeyPressed(OvenKey::RightShift);
-    switch (e.GetKeyCode())
-    {
-        case OvenKey::N: {
-            if (controlPressed)
-                NewScene();
-            break;
-        }
-        case OvenKey::O: {
-            if (controlPressed)
-                OpenSceneDialog();
-            break;
-        }
-        case OvenKey::S: {
-            if (controlPressed and shiftPressed)
-            {
-                SaveSceneAsDialog();
-            }
-            else if (controlPressed)
-            {
-                SaveScene();
-            }
-            else
-            {
-                if (m_Context.IsManipulatingEntity())
-                    return false;
-                m_Context.SetTransformOperation(TransformOperation::SCALE);
-            }
-            break;
-        }
-        case OvenKey::R: {
-            if (m_Context.IsManipulatingEntity())
-                return false;
-            m_Context.SetTransformOperation(TransformOperation::ROTATE);
-            break;
-        }
-        case OvenKey::T: {
-            if (m_Context.IsManipulatingEntity())
-                return false;
-            m_Context.SetTransformOperation(TransformOperation::TRANSLATE);
-            break;
-        }
-
-        default:
-            break;
-    }
-    return true;
 }
 
 bool EditorLayer::OnSceneOpenRequested(SceneOpenRequestedEvent& e)

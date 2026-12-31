@@ -2,6 +2,7 @@
 #include "Oven.h"
 #include <unordered_map>
 #include "UI/Panels/EditorPanel.h"
+#include "UI/ShortcutManager.h"
 #include "EditorContext.h"
 #include <filesystem>
 #include "EditorEvent.h"
@@ -20,9 +21,9 @@ public:
 
 private:
     friend class ScenePanel;
+    void AddShortcuts();
     void SetDefaultTheme();
     void ApplyTheme();
-    bool OnKeyTyped(KeyPressedEvent& e);
     bool OnSceneOpenRequested(SceneOpenRequestedEvent& e);
     bool OnSceneStateChange(SceneStateChangeEvent& e);
     // Must be called before replacing the active scene.
@@ -53,6 +54,7 @@ private:
     // Panels
     std::vector<Scope<EditorPanel>> m_Panels;
     EditorContext m_Context;
+    ShortcutManager m_ShortcutManager;
 
     std::filesystem::path m_CurrentScenePath; // empty if the scene was never saved
 };

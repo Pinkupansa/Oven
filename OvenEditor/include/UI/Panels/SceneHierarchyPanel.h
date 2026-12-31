@@ -9,7 +9,15 @@ class SceneHierarchyPanel : public EditorPanel
 private:
     void DrawEntityNode(Entity entity);
 
+    // They do nothing if there is no entity.
+    void CopyEntity(Entity entity);
+    void CutEntity(Entity entity);
+    void DuplicateEntity(Entity entity);
+    void DeleteEntity(Entity entity);
+    void PasteEntity();
+
 public:
     void OnImGuiRender() override;
+    std::vector<Shortcut> GetShortcuts() override;
 };
 } // namespace Oven

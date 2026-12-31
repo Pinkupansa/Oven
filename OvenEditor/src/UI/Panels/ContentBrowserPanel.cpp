@@ -9,6 +9,7 @@ ContentBrowserPanel::ContentBrowserPanel() : m_CurrentDirectory(s_AssetsPath) {}
 void ContentBrowserPanel::OnImGuiRender()
 {
     ImGui::Begin("Browser");
+    UpdateActivePanel();
     if (m_CurrentDirectory != s_AssetsPath)
     {
         if (ImGui::Button("<-"))

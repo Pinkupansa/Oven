@@ -13,6 +13,19 @@ Scene::Scene() {}
 
 Scene::~Scene() {}
 
+// Copies all the components to an entity of targetScene, which may already have some of them.
+static void CopyComponents(Entity source, Entity target, Scene& targetScene)
+{
+    for (const auto& type : TypeRegistry::Get().Components)
+    {
+        if (!source.HasComponent(type.Id) || type.Name == "NativeScriptComponent")
+            continue;
+
+        Component& component = target.HasComponent(type.Id) ? target.GetComponent(type.Id) : target.AddComponent(type.Id);
+        Describable::Copy(source.GetComponent(type.Id), component, targetScene);
+    }
+}
+
 Ref<Scene> Scene::Copy(Ref<Scene> other)
 {
     Ref<Scene> newScene = CreateRef<Scene>();
@@ -31,16 +44,7 @@ Ref<Scene> Scene::Copy(Ref<Scene> other)
 
     // Once all the entities exist, since a field can refer to any of them.
     for (auto& [oldE, newE] : entities)
-    {
-        for (const auto& type : TypeRegistry::Get().Components)
-        {
-            if (!oldE.HasComponent(type.Id) || type.Name == "NativeScriptComponent")
-                continue;
-
-            Component& newC = newE.HasComponent(type.Id) ? newE.GetComponent(type.Id) : newE.AddComponent(type.Id);
-            Describable::Copy(oldE.GetComponent(type.Id), newC, *newScene);
-        }
-    }
+        CopyComponents(oldE, newE, *newScene);
     return newScene;
 }
 
@@ -62,6 +66,13 @@ Entity Scene::FindEntity(UUID uuid)
         if (id.ID == uuid)
             return {entity, this};
     return {};
+}
+
+Entity Scene::DuplicateEntity(Entity entity)
+{
+    Entity copy = CreateEntity();
+    CopyComponents(entity, copy, *this);
+    return copy;
 }
 
 void Scene::DestroyEntity(Entity entity) { m_Registry.destroy(entity); }

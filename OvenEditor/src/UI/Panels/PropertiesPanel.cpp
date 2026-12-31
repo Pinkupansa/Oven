@@ -28,6 +28,7 @@ static std::string DisplayName(std::string typeName) // "SpriteRendererComponent
 void PropertiesPanel::OnImGuiRender()
 {
     ImGui::Begin("Properties");
+    UpdateActivePanel();
     UIUtils::PanelContentSeparator();
     Entity entity = m_Context->GetSelectedEntity();
     if (entity)

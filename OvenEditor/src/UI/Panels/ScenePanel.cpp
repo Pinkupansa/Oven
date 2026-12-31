@@ -139,6 +139,7 @@ void ScenePanel::OnImGuiRender()
     ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2{0, 0});
     ImGui::PushID(m_ScenePanelID);
     ImGui::Begin(m_PanelName.c_str());
+    UpdateActivePanel();
     m_Focused = ImGui::IsWindowFocused();
     m_Hovered = ImGui::IsWindowHovered();
 

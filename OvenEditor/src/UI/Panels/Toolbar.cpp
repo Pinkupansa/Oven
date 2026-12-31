@@ -19,6 +19,7 @@ void Toolbar::OnImGuiRender()
 
     ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f)); // lu par Begin, donc avant
     ImGui::Begin("##Toolbar", nullptr, flags);
+    UpdateActivePanel();
     ImGui::PopStyleVar();
 
     constexpr float margin = 2.0f; // espace au-dessus et en dessous du bouton

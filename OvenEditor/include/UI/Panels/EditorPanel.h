@@ -1,5 +1,6 @@
 #pragma once
 #include "EditorContext.h"
+#include "UI/ShortcutManager.h"
 #include "UI/UIUtils.h"
 #include "Oven/Events/Event.h"
 namespace Oven
@@ -15,6 +16,7 @@ public:
     virtual void OnEvent(Event& e) {}
     virtual void OnSceneChange() {}
     virtual void OnAttach() {}
+    virtual std::vector<Shortcut> GetShortcuts() { return {}; }
 
     void SetContext(EditorContext* context) { m_Context = context; };
 
@@ -33,6 +35,14 @@ public:
 
 protected:
     EditorPanel() = default;
+
+    // Must be called right after ImGui::Begin.
+    void UpdateActivePanel()
+    {
+        if (ImGui::IsWindowFocused(ImGuiFocusedFlags_ChildWindows))
+            m_Context->SetActivePanel(this);
+    }
+
     EditorContext* m_Context;
     EventCallbackFn m_EventCallback;
 };

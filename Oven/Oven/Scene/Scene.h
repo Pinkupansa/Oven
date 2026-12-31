@@ -18,6 +18,7 @@ public:
     static Ref<Scene> Copy(Ref<Scene> other);
     Entity CreateEntity(const std::string& name = "");
     Entity CreateEntityWithUUID(UUID uuid, const std::string& name = "");
+    Entity DuplicateEntity(Entity entity); // the copy gets its own UUID
     void DestroyEntity(Entity entity);
     Entity FindEntity(UUID uuid); // an empty Entity if the scene does not have it
 

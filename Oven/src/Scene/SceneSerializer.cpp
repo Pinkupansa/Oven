@@ -251,6 +251,21 @@ bool SceneSerializer::Deserialize(const std::string& filepath)
     }
 }
 
+std::string SceneSerializer::EntityToString(Entity entity)
+{
+    YAML::Emitter out;
+    SerializeEntity(out, entity);
+    return out.c_str();
+}
+
+Entity SceneSerializer::EntityFromString(const std::string& text)
+{
+    Entity entity = {m_Scene->m_Registry.create(), m_Scene.get()};
+    entity.AddComponent<IDComponent>(UUID());
+    DeserializeEntity(YAML::Load(text), entity, *m_Scene);
+    return entity;
+}
+
 bool SceneSerializer::DeserializeRuntime(const std::string& filepath)
 {
     OVEN_CORE_ASSERT(false, "DeserializeRuntime is not implemented");
