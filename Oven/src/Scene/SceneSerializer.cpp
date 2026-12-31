@@ -12,7 +12,14 @@ concept SerializableObject = requires(T& object) { object.Describe([](char* name
 
 namespace YAML
 {
-
+template <> struct convert<Oven::UUID>
+{
+    static bool decode(const Node& node, Oven::UUID& uuid)
+    {
+        uuid = node.as<uint64_t>();
+        return true;
+    }
+};
 // Extra yaml read functions
 template <> struct convert<glm::vec2>
 {

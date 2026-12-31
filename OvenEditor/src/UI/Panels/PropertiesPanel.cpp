@@ -152,7 +152,7 @@ void PropertiesPanel::DrawSelectionComponents()
                     std::filesystem::path path = (const std::filesystem::path::value_type*)payload->Data;
                     if (path.extension() == ".jpg" || path.extension() == ".png" || path.extension() == ".jpeg")
                     {
-                        component.Texture = Texture2D::Create(path.string());
+                        component.Texture = AssetManager::GetAsset<Texture2D>(AssetManager::ImportAsset(path));
                     }
                 }
                 ImGui::EndDragDropTarget();

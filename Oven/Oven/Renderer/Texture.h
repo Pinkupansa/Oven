@@ -1,6 +1,7 @@
 #pragma once
 #include <string>
 #include "Oven/Core/Core.h"
+#include "Oven/Scene/Asset.h"
 namespace Oven
 {
 class Texture
@@ -18,7 +19,7 @@ public:
     virtual uint32_t GetRendererID() const = 0;
 };
 
-class Texture2D : public Texture
+class Texture2D : public Texture, public Asset
 {
 public:
     static Ref<Texture2D> Create(const std::string& path);

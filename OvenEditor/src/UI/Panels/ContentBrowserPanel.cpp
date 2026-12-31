@@ -1,4 +1,5 @@
 #include "UI/Panels/ContentBrowserPanel.h"
+#include "Oven/Scene/AssetManager.h"
 namespace Oven
 {
 
@@ -17,8 +18,8 @@ void ContentBrowserPanel::OnImGuiRender()
     }
 
     static float padding = 16.0f;
-    static float thumbnaiSize = 64.0f;
-    float cellSize = thumbnaiSize + padding;
+    static float thumbnailSize = 64.0f;
+    float cellSize = thumbnailSize + padding;
 
     float panelWidth = ImGui::GetContentRegionAvail().x;
     int columnCount = (int)(panelWidth / cellSize);
@@ -36,7 +37,7 @@ void ContentBrowserPanel::OnImGuiRender()
         ImGui::ImageButton(
             p.path().filename().c_str(),
             (ImTextureID)(p.is_directory() ? m_IconTheme.FolderIcon->GetRendererID() : GetFileIcon(p)->GetRendererID()),
-            {thumbnaiSize, thumbnaiSize},
+            {thumbnailSize, thumbnailSize},
             {0, 1},
             {1, 0}
         );
