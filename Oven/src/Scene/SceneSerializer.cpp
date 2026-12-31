@@ -124,6 +124,8 @@ static void SerializeDescribable(YAML::Emitter& out, Describable& describable)
         field.Visit([&]<typename T>(T* value) {
             if constexpr (std::is_same_v<T, Describable>)
                 SerializeDescribable(out, *value); // nested object
+            else if constexpr (std::is_same_v<T, Entity>)
+                out << (*value ? value->GetUUID() : UUID(0));
             else
                 out << *value; // bool, int, float, string, vec2...
         });
@@ -175,7 +177,7 @@ void SceneSerializer::SerializeRuntime(const std::string& filepath)
 { OVEN_CORE_ASSERT("SerializeRuntime is not implemented", false); }
 
 // A field missing from the file keeps its default value.
-static void DeserializeDescribable(const YAML::Node& node, Describable& describable)
+static void DeserializeDescribable(const YAML::Node& node, Describable& describable, Scene& scene)
 {
     FieldCallback DeserializeField = [&](const char* name, FieldRef field) {
         const YAML::Node child = node[name];
@@ -184,7 +186,9 @@ static void DeserializeDescribable(const YAML::Node& node, Describable& describa
 
         field.Visit([&]<typename T>(T* value) {
             if constexpr (std::is_same_v<T, Describable>)
-                DeserializeDescribable(child, *value); // nested object
+                DeserializeDescribable(child, *value, scene); // nested object
+            else if constexpr (std::is_same_v<T, Entity>)
+                *value = scene.FindEntity(child.as<UUID>());
             else
                 *value = child.as<T>(); // bool, int, float, string, vec2...
         });
@@ -193,10 +197,8 @@ static void DeserializeDescribable(const YAML::Node& node, Describable& describa
     describable.OnFieldsChanged();
 }
 
-static void DeserializeEntity(const YAML::Node& node, Entity& entity)
+static void DeserializeEntity(const YAML::Node& node, Entity& entity, Scene& scene)
 {
-    entity.AddComponent<IDComponent>(UUID(node["Entity"].as<uint64_t>()));
-
     for (const auto& entry : node)
     {
         const std::string name = entry.first.as<std::string>();
@@ -210,7 +212,7 @@ static void DeserializeEntity(const YAML::Node& node, Entity& entity)
             continue;
         }
 
-        DeserializeDescribable(entry.second, type->Add(entity));
+        DeserializeDescribable(entry.second, type->Add(entity), scene);
     }
 
     // The editor expects every entity to have these two.
@@ -229,11 +231,17 @@ bool SceneSerializer::Deserialize(const std::string& filepath)
             return false;
         OVEN_CORE_TRACE("Deserializing scene '{0}'", data["Scene"].as<std::string>());
 
+        std::vector<Entity> entities;
         for (const auto& node : data["Entities"])
         {
-            Entity entity = {m_Scene->m_Registry.create(), m_Scene.get()};
-            DeserializeEntity(node, entity);
+            Entity& entity = entities.emplace_back(m_Scene->m_Registry.create(), m_Scene.get());
+            entity.AddComponent<IDComponent>(node["Entity"].as<UUID>());
         }
+
+        // Once all the entities exist, since a field can refer to any of them.
+        size_t index = 0;
+        for (const auto& node : data["Entities"])
+            DeserializeEntity(node, entities[index++], *m_Scene);
         return true;
     }
     catch (const YAML::Exception& error)

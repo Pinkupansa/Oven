@@ -147,6 +147,8 @@ public:
 private:
     static void StartBatch();
     static void EndAndReset();
+    // Slot of the texture in the current batch. Starts a new batch if all the slots are taken.
+    static float GetTextureSlot(const Ref<Texture2D>& texture);
     static void PushQuad(
         const glm::vec4* positions,
         const glm::vec4& color,

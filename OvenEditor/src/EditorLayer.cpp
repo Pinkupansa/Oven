@@ -57,6 +57,10 @@ void EditorLayer::OnImGuiRender()
                 NewScene();
             if (ImGui::MenuItem("Open...", "Ctrl+O"))
                 OpenSceneDialog();
+
+            if (ImGui::MenuItem("Save", "Ctrl+S"))
+                SaveScene();
+
             if (ImGui::MenuItem("Save As...", "Ctrl+Shift+S"))
                 SaveSceneAsDialog();
 
@@ -123,8 +127,9 @@ void EditorLayer::OnAttach()
     m_Panels.push_back(EditorPanel::CreatePanel<ContentBrowserPanel>(&m_Context));
     m_Panels.push_back(EditorPanel::CreatePanel<Toolbar>(&m_Context));
     m_Panels.back()->SetEventCallback(OVEN_BIND_EVENT_FN(EditorLayer::OnEvent));
-    std::string sceneFilePath = "OvenEditor/assets/scenes/SuperCube.oven";
-    OpenScene(sceneFilePath);
+
+    NewScene(); // kept if the default scene cannot be opened
+    OpenScene("OvenEditor/assets/scenes/SuperCube.oven");
 }
 
 void EditorLayer::OnDetach() { OVEN_PROFILE_FUNCTION(); }
@@ -167,6 +172,10 @@ bool EditorLayer::OnKeyTyped(KeyPressedEvent& e)
             if (controlPressed and shiftPressed)
             {
                 SaveSceneAsDialog();
+            }
+            else if (controlPressed)
+            {
+                SaveScene();
             }
             else
             {
@@ -230,59 +239,50 @@ void EditorLayer::StopRuntime()
     m_Context.SetSceneState(SceneState::Edit);
 }
 
-void EditorLayer::NewScene()
+void EditorLayer::NewScene() { SetEditorScene(CreateRef<Scene>(), {}); }
+
+void EditorLayer::OpenSceneDialog() { OpenScene(FileDialogs::OpenFile("Oven Scene (*.oven)\0*.oven\0")); }
+
+void EditorLayer::OpenScene(const std::filesystem::path& filepath)
+{
+    if (filepath.empty()) // cancelled dialog
+        return;
+
+    Ref<Scene> scene = CreateRef<Scene>();
+    if (!SceneSerializer(scene).Deserialize(filepath.string()))
+    {
+        OVEN_ERROR("Cannot open scene '{0}', the current one is kept", filepath.string());
+        return;
+    }
+    SetEditorScene(scene, filepath);
+}
+
+void EditorLayer::SetEditorScene(const Ref<Scene>& scene, const std::filesystem::path& filepath)
 {
     StopRuntime();
-    m_EditorScene = CreateRef<Scene>();
+    m_EditorScene = scene;
+    m_CurrentScenePath = filepath;
 
     m_Context.SetActiveScene(m_EditorScene);
     OnSceneChange();
 }
 
-void EditorLayer::OpenSceneDialog()
+void EditorLayer::SaveScene()
 {
-    std::string filepath = FileDialogs::OpenFile("Oven Scene (*.oven)\0*.oven\0");
-
-    OpenScene(filepath);
-}
-
-void EditorLayer::OpenScene(std::string& filepath)
-{
-    if (!filepath.empty())
-    {
-        StopRuntime();
-        m_EditorScene = CreateRef<Scene>();
-        SceneSerializer serializer(m_EditorScene);
-        serializer.Deserialize(filepath);
-
-        m_Context.SetActiveScene(m_EditorScene);
-        OnSceneChange();
-    }
-}
-
-void EditorLayer::OpenScene(const std::filesystem::path& filepath)
-{
-
-    if (!filepath.empty())
-    {
-        StopRuntime();
-        m_EditorScene = CreateRef<Scene>();
-        SceneSerializer serializer(m_EditorScene);
-        serializer.Deserialize(filepath);
-
-        m_Context.SetActiveScene(m_EditorScene);
-        OnSceneChange();
-    }
+    if (m_CurrentScenePath.empty())
+        SaveSceneAsDialog();
+    else // not the active scene: in play mode, it is a simulated copy
+        SceneSerializer(m_EditorScene).Serialize(m_CurrentScenePath.string());
 }
 
 void EditorLayer::SaveSceneAsDialog()
 {
-    std::string filepath = FileDialogs::SaveFile("Oven Scene (*.oven)\0*.oven\0");
-    if (!filepath.empty())
-    {
-        SceneSerializer serializer(m_Context.GetActiveScene());
-        serializer.Serialize(filepath);
-    }
+    const std::filesystem::path filepath = FileDialogs::SaveFile("Oven Scene (*.oven)\0*.oven\0");
+    if (filepath.empty()) // cancelled dialog
+        return;
+
+    m_CurrentScenePath = filepath;
+    SaveScene();
 }
 
 void EditorLayer::OnSceneChange()

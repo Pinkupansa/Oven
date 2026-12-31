@@ -22,18 +22,23 @@ Ref<Scene> Scene::Copy(Ref<Scene> other)
     auto& srcSceneRegistry = other->m_Registry;
     auto idView = srcSceneRegistry.view<IDComponent>();
 
+    std::vector<std::pair<Entity, Entity>> entities; // in the old scene, in the new one
     for (auto it = idView.rbegin(); it != idView.rend(); ++it) // keeps the order of the entities
     {
         Entity oldE = {*it, other.get()};
-        Entity newE = newScene->CreateEntityWithUUID(oldE.GetUUID());
+        entities.emplace_back(oldE, newScene->CreateEntityWithUUID(oldE.GetUUID()));
+    }
 
+    // Once all the entities exist, since a field can refer to any of them.
+    for (auto& [oldE, newE] : entities)
+    {
         for (const auto& type : TypeRegistry::Get().Components)
         {
             if (!oldE.HasComponent(type.Id) || type.Name == "NativeScriptComponent")
                 continue;
 
             Component& newC = newE.HasComponent(type.Id) ? newE.GetComponent(type.Id) : newE.AddComponent(type.Id);
-            Describable::Copy(oldE.GetComponent(type.Id), newC);
+            Describable::Copy(oldE.GetComponent(type.Id), newC, *newScene);
         }
     }
     return newScene;
@@ -49,6 +54,14 @@ Entity Scene::CreateEntityWithUUID(UUID uuid, const std::string& name)
     auto& nameComp = e.AddComponent<NameComponent>();
     nameComp.Name = name.empty() ? "Entity" : name;
     return e;
+}
+
+Entity Scene::FindEntity(UUID uuid)
+{
+    for (auto [entity, id] : m_Registry.view<IDComponent>().each())
+        if (id.ID == uuid)
+            return {entity, this};
+    return {};
 }
 
 void Scene::DestroyEntity(Entity entity) { m_Registry.destroy(entity); }
@@ -171,7 +184,7 @@ Entity Scene::GetMainCamera()
     return {};
 }
 template <typename T> inline void Scene::OnComponentAdded(Entity entity) { static_assert(false); }
-template <> inline void Scene::OnComponentAdded<IDComponent>(Entity entity) {}
+template <> void Scene::OnComponentAdded<IDComponent>(Entity entity) {}
 template <> void Scene::OnComponentAdded<TransformComponent>(Entity entity) {}
 template <> void Scene::OnComponentAdded<CameraComponent>(Entity entity)
 { entity.GetComponent<CameraComponent>().Camera.SetViewportSize(m_ViewportWidth, m_ViewportHeight); }
@@ -190,7 +203,7 @@ template <> void Scene::OnComponentAdded<ColliderComponent>(Entity entity)
         m_Physics->OnColliderAdded(entity);
 }
 template <typename T> inline void Scene::OnComponentRemoved(Entity entity) { static_assert(false); }
-template <> inline void Scene::OnComponentRemoved<IDComponent>(Entity entity) {}
+template <> void Scene::OnComponentRemoved<IDComponent>(Entity entity) {}
 template <> void Scene::OnComponentRemoved<TransformComponent>(Entity entity) {}
 template <> void Scene::OnComponentRemoved<CameraComponent>(Entity entity) {}
 template <> void Scene::OnComponentRemoved<SpriteRendererComponent>(Entity entity) {}

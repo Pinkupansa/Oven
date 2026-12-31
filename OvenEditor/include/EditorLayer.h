@@ -29,8 +29,10 @@ private:
     void StopRuntime();
     void NewScene();
     void OpenSceneDialog();
-    void OpenScene(std::string& filepath);
     void OpenScene(const std::filesystem::path& filepath);
+    // The only place that replaces the edited scene, so that it always matches m_CurrentScenePath.
+    void SetEditorScene(const Ref<Scene>& scene, const std::filesystem::path& filepath);
+    void SaveScene();
     void SaveSceneAsDialog();
     void OnSceneChange();
 
@@ -51,5 +53,7 @@ private:
     // Panels
     std::vector<Scope<EditorPanel>> m_Panels;
     EditorContext m_Context;
+
+    std::filesystem::path m_CurrentScenePath; // empty if the scene was never saved
 };
 } // namespace Oven

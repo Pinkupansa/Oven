@@ -1,56 +1,64 @@
 Scene: Untitled
 Entities:
-  - Entity: 156308810792681876
+  - Entity: 5780284496559525935
     NameComponent:
-      Name: Top
-    TransformComponent:
-      Translation: [-0.200234473, 2.60220396e-08, -4.75145912]
-      Rotation: [-1.57079637, 0.785398543, -3.97783282e-08]
-      Scale: [0.999943316, 0.99999994, 1]
+      Name: Floor
     SpriteRendererComponent:
-      Color: [0.636877239, 0.691983104, 0.484680146, 1]
-  - Entity: 11936803991870624232
-    NameComponent:
-      Name: Right
+      Color: [1, 1, 1, 1]
+      Texture: 3150896600765265045
+      TilingFactor: [10, 10]
     TransformComponent:
-      Translation: [0.153632164, -0.5, -4.40179873]
-      Rotation: [0, 0.785398245, 0]
-      Scale: [0.999999881, 1, 0.999999881]
-    SpriteRendererComponent:
-      Color: [0.480429858, 0.518987298, 0.284676582, 1]
-  - Entity: 11490584545020248942
-    NameComponent:
-      Name: Left
-    TransformComponent:
-      Translation: [-0.553230405, -0.5, -4.40376806]
-      Rotation: [-1.01323671e-07, -0.785398185, -2.05655269e-07]
-      Scale: [1, 1, 1]
-    SpriteRendererComponent:
-      Color: [0.878201008, 0.915611804, 0.741761506, 1]
+      Translation: [0, -1, -4]
+      Rotation: [1.56881297, 3.14159274, 3.14159274]
+      Scale: [7.30499935, 7.30499983, 7.30499983]
   - Entity: 17657056428578578133
+    CameraComponent:
+      Camera:
+        ProjectionType: 0
+        OrthographicSize: 10
+        OrthographicNear: -1
+        OrthographicFar: 1
+        PerspectiveFOV: 0.785398185
+        PerspectiveNear: 0.00999999978
+        PerspectiveFar: 1000
+      Primary: true
+      AspectRatioMode: 0
     NameComponent:
       Name: Camera
     TransformComponent:
       Translation: [-0.300000012, 0.800000012, -1.29999995]
       Rotation: [-0.403171062, -0.0157079622, 0]
       Scale: [1, 1, 1]
-    CameraComponent:
-      Camera:
-        ProjectionType: 0
-        PerspectiveFOV: 0.785398185
-        PerspectiveNear: 0.00999999978
-        PerspectiveFar: 1000
-        OrthographicSize: 10
-        OrthographicNear: -1
-        OrthographicFar: 1
-      Primary: true
-      AspectRatioMode: 0
-  - Entity: 5780284496559525935
+  - Entity: 11490584545020248942
     NameComponent:
-      Name: Floor
-    TransformComponent:
-      Translation: [0, -1, -4]
-      Rotation: [1.56881297, 3.14159274, 3.14159274]
-      Scale: [7.30499935, 7.30499983, 7.30499983]
+      Name: Left
     SpriteRendererComponent:
-      Color: [0.570305109, 0.729957819, 0.369598895, 1]
+      Color: [0.878201008, 0.915611804, 0.741761506, 1]
+      Texture: 10279027680867567273
+      TilingFactor: [1, 1]
+    TransformComponent:
+      Translation: [-0.553230405, -0.5, -4.40376806]
+      Rotation: [-1.01323671e-07, -0.785398185, -2.05655269e-07]
+      Scale: [1, 1, 1]
+  - Entity: 11936803991870624232
+    NameComponent:
+      Name: Right
+    SpriteRendererComponent:
+      Color: [0.480429858, 0.518987298, 0.284676582, 1]
+      Texture: 10279027680867567273
+      TilingFactor: [1, 1]
+    TransformComponent:
+      Translation: [0.153632164, -0.5, -4.40179873]
+      Rotation: [-0, 0.785398245, 0]
+      Scale: [0.999999881, 1, 0.999999881]
+  - Entity: 156308810792681876
+    NameComponent:
+      Name: Top
+    SpriteRendererComponent:
+      Color: [0.636877239, 0.691983104, 0.484680146, 1]
+      Texture: 10279027680867567273
+      TilingFactor: [1, 1]
+    TransformComponent:
+      Translation: [-0.200234473, 2.60220396e-08, -4.75145912]
+      Rotation: [-1.57079637, 0.785398543, -3.97783282e-08]
+      Scale: [0.999943316, 0.99999994, 1]

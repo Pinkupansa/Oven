@@ -19,6 +19,7 @@ public:
     Entity CreateEntity(const std::string& name = "");
     Entity CreateEntityWithUUID(UUID uuid, const std::string& name = "");
     void DestroyEntity(Entity entity);
+    Entity FindEntity(UUID uuid); // an empty Entity if the scene does not have it
 
     void OnRuntimeStart();
     void OnRuntimeStop();

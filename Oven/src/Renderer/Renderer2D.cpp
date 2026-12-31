@@ -167,6 +167,21 @@ void Renderer2D::EndAndReset()
     s_Data.CurrentTextureSlotIndex = 1;
 }
 
+float Renderer2D::GetTextureSlot(const Ref<Texture2D>& texture)
+{
+    for (uint32_t i = 0; i < s_Data.CurrentTextureSlotIndex; i++)
+    {
+        if (*s_Data.Textures[i] == *texture)
+            return (float)i;
+    }
+
+    if (s_Data.CurrentTextureSlotIndex >= s_Data.MaxTextureSlots)
+        EndAndReset();
+
+    s_Data.Textures[s_Data.CurrentTextureSlotIndex] = texture;
+    return (float)s_Data.CurrentTextureSlotIndex++;
+}
+
 void Renderer2D::PushQuad(
     const glm::vec4* positions,
     const glm::vec4& color,
@@ -371,23 +386,7 @@ void Renderer2D::DrawQuad(
         EndAndReset();
     }
 
-    float textureIndex = -1;
-
-    for (uint32_t i = 0; i < s_Data.CurrentTextureSlotIndex; i++)
-    {
-        if (*(s_Data.Textures[i].get()) == *(texture.get()))
-        {
-            textureIndex = (float)i;
-            break;
-        }
-    }
-
-    if (textureIndex < 0)
-    {
-        textureIndex = (float)s_Data.CurrentTextureSlotIndex;
-        s_Data.Textures[s_Data.CurrentTextureSlotIndex] = texture;
-        s_Data.CurrentTextureSlotIndex++;
-    }
+    const float textureIndex = GetTextureSlot(texture);
 
     const glm::vec4 positions[4] = {
         transform * s_Data.QuadVertexPositions[0],
@@ -417,23 +416,7 @@ void Renderer2D::DrawQuad(
         EndAndReset();
     }
 
-    float textureIndex = -1;
-
-    for (uint32_t i = 0; i < s_Data.CurrentTextureSlotIndex; i++)
-    {
-        if (*(s_Data.Textures[i].get()) == *(texture.get()))
-        {
-            textureIndex = (float)i;
-            break;
-        }
-    }
-
-    if (textureIndex < 0)
-    {
-        textureIndex = (float)s_Data.CurrentTextureSlotIndex;
-        s_Data.Textures[s_Data.CurrentTextureSlotIndex] = texture;
-        s_Data.CurrentTextureSlotIndex++;
-    }
+    const float textureIndex = GetTextureSlot(texture);
 
     const glm::vec4 positions[4] = {
         transform * s_Data.QuadVertexPositions[0],
@@ -448,10 +431,9 @@ void Renderer2D::DrawQuad(
 void Renderer2D::DrawSprite(const glm::mat4& transform, SpriteRendererComponent& sprite, int entityID)
 {
     if (sprite.Texture)
-    {
         DrawQuad(transform, sprite.Texture, sprite.Color, sprite.TilingFactor, entityID);
-    }
-    DrawQuad(transform, sprite.Color, entityID);
+    else
+        DrawQuad(transform, sprite.Color, entityID);
 }
 
 Renderer2D::Statistics Renderer2D::GetStats() { return s_Data.Stats; }

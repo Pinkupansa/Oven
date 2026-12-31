@@ -14,6 +14,7 @@ public:
     void OnAttach() override;
 
 private:
+    std::unordered_map<std::string, Ref<Texture2D>> m_Thumbnails; // by path
     std::filesystem::path m_CurrentDirectory;
     struct IconTheme
     {

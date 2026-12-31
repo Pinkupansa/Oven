@@ -31,9 +31,12 @@ void ContentBrowserPanel::OnImGuiRender()
     {
 
         auto relativePath = std::filesystem::relative(p, s_AssetsPath);
+        if (p.path().extension() == OVEN_META_FILE_EXTENSION)
+            continue;
         ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0, 0, 0, 0));
         ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(0, 0, 0, 0));
         ImGui::PushStyleColor(ImGuiCol_BorderShadow, ImVec4(0, 0, 0, 0));
+
         ImGui::ImageButton(
             p.path().filename().c_str(),
             (ImTextureID)(p.is_directory() ? m_IconTheme.FolderIcon->GetRendererID() : GetFileIcon(p)->GetRendererID()),
@@ -75,6 +78,7 @@ void ContentBrowserPanel::OnEvent(Event& e) {}
 
 void ContentBrowserPanel::OnAttach()
 {
+    AssetManager::ScanAssets(s_AssetsPath);
     m_IconTheme.FolderIcon = Texture2D::Create("OvenEditor/resources/icons/folder.png");
     m_IconTheme.ImageIcon = Texture2D::Create("OvenEditor/resources/icons/image.png");
     m_IconTheme.PrefabIcon = Texture2D::Create("OvenEditor/resources/icons/object.png");
@@ -90,8 +94,12 @@ Ref<Texture2D> ContentBrowserPanel::GetFileIcon(std::filesystem::path path)
     std::string extension = path.extension().string();
     if (extension == ".png")
     {
-        return m_IconTheme.ImageIcon;
+        auto [it, isNew] = m_Thumbnails.try_emplace(path.string());
+        if (isNew)
+            it->second = AssetManager::GetAsset<Texture2D>(AssetManager::ImportAsset(path));
+        return it->second ? it->second : m_IconTheme.ImageIcon;
     }
+
     if (extension == ".prefab")
     {
         return m_IconTheme.PrefabIcon;

@@ -23,6 +23,8 @@
 
 namespace Oven
 {
+class Entity;
+class Scene;
 struct FieldRef;
 using FieldCallback = std::function<void(const char* name, FieldRef field)>;
 
@@ -35,12 +37,13 @@ struct Describable
     virtual void DescribeFields(const FieldCallback& visitField) = 0;
     virtual void OnFieldsChanged() {}
 
-    // Copies the fields of an object to another one of the same type.
-    static void Copy(Describable& from, Describable& to);
+    // Copies the fields of an object to another one of the same type, which belongs to the given scene.
+    static void Copy(Describable& from, Describable& to, Scene& toScene);
 };
 
-// A field seen as another type: an enum as an int, a Ref to an asset as its UUID.
-template <typename T> struct ConvertedRef
+// A value read and written through functions: usually the field itself, but also an enum seen as an int
+// or a Ref to an asset seen as its UUID.
+template <typename T> struct ValueRef
 {
     std::function<T()> Get;
     std::function<void(T)> Set;
@@ -52,41 +55,58 @@ template <typename... Types> struct VariantRef;
 // A reference to a field of any supported type.
 //     if (field.Is<float>())
 //         field = (float)field * 2.0f;
+// Reading or writing another type than the one of the field throws std::bad_variant_access.
 struct FieldRef
 {
     std::variant<
-        bool*,
-        int*,
-        float*,
-        std::string*,
-        glm::vec2*,
-        glm::vec3*,
-        glm::vec4*,
-        Describable*,
-        ConvertedRef<int>,
-        ConvertedRef<UUID>,
-        std::shared_ptr<Describable>>
+        ValueRef<bool>,
+        ValueRef<int>,
+        ValueRef<float>,
+        ValueRef<std::string>,
+        ValueRef<glm::vec2>,
+        ValueRef<glm::vec3>,
+        ValueRef<glm::vec4>,
+        ValueRef<UUID>,
+        ValueRef<Entity>, // saved as its UUID, by the code that knows the scene
+        Ref<Describable>>
         Field;
 
-    template <typename T> FieldRef(T* field) : Field(field) {}
+    template <typename T> // base types : trivial get set
+    FieldRef(T* field) : Field(ValueRef<T>{[field] { return *field; }, [field](T value) { *field = value; }})
+    {
+    }
 
-    template <typename Enum>
+    template <typename Enum> // enum : int conversion
         requires std::is_enum_v<Enum>
     FieldRef(Enum* field)
-        : Field(ConvertedRef<int>{
-              [field] { return static_cast<int>(*field); },
-              [field](int number) { *field = static_cast<Enum>(number); }
-          })
+        : Field(
+              ValueRef<int>{
+                  [field] { return static_cast<int>(*field); },
+                  [field](int number) { *field = static_cast<Enum>(number); }
+              }
+          )
     {
     }
 
     template <typename T>
-        requires std::is_base_of_v<Asset, T>
+        requires std::is_base_of_v<Asset, T> // Assets: UUID conversion
     FieldRef(Ref<T>* field)
-        : Field(ConvertedRef<UUID>{
-              [field] { return *field ? (*field)->GetUUID() : UUID(0); },
-              [field](UUID uuid) { *field = uuid == 0 ? nullptr : AssetManager::GetAsset<T>(uuid); }
-          })
+        : Field(
+              ValueRef<UUID>{
+                  [field] { return *field ? (*field)->GetUUID() : UUID(0); },
+                  [field](UUID uuid) {
+                      const UUID oldUUID = *field ? (*field)->GetUUID() : UUID(0);
+                      if (uuid != oldUUID) // setting the same UUID keeps the asset, even if it has none
+                          *field = uuid == 0 ? nullptr : AssetManager::GetAsset<T>(uuid);
+                  }
+              }
+          )
+    {
+    }
+
+    template <typename T>
+        requires std::is_base_of_v<Describable, T>
+    FieldRef(T* field) : Field(Ref<Describable>(Ref<void>(), field)) // does not own the field
     {
     }
 
@@ -95,64 +115,35 @@ struct FieldRef
     {
     }
 
-    // Calls function with the typed address of the field. The only place that knows how each kind of field is stored.
+    template <typename T> bool Is() const
+    {
+        if constexpr (std::is_same_v<T, Describable>)
+            return std::holds_alternative<Ref<Describable>>(Field);
+        else
+            return std::holds_alternative<ValueRef<T>>(Field);
+    }
+
+    template <typename T> explicit operator T() const { return std::get<ValueRef<T>>(Field).Get(); }
+    explicit operator Describable&() const { return *std::get<Ref<Describable>>(Field); }
+
+    template <typename T> void operator=(const T& value) { std::get<ValueRef<T>>(Field).Set(value); }
+
+    // For code that is the same for every type: calls function with the address of the value.
     template <typename Function> void Visit(Function&& function) const
     {
         std::visit(
             [&]<typename T>(const T& field) {
-                if constexpr (std::is_pointer_v<T>)
-                    function(field);
-                else if constexpr (requires { field.Get(); }) // ConvertedRef
-                {
-                    const auto oldValue = field.Get();
-                    auto value = oldValue;
-                    function(&value);
-                    if (value != oldValue) // only reading must not change the field
-                        field.Set(value);
-                }
-                else // std::variant
+                if constexpr (std::is_same_v<T, Ref<Describable>>)
                     function(field.get());
+                else
+                {
+                    auto value = field.Get();
+                    function(&value);
+                    field.Set(value);
+                }
             },
             Field
         );
-    }
-
-    template <typename T> bool Is() const
-    {
-        bool isT = false;
-        Visit([&]<typename Value>(Value*) { isT = std::is_same_v<Value, T>; });
-        return isT;
-    }
-
-    template <typename T> explicit operator T() const
-    {
-        OVEN_CORE_ASSERT(Is<T>(), "Field read as another type than its own !");
-        T result{};
-        Visit([&]<typename Value>(Value* value) {
-            if constexpr (std::is_same_v<Value, T>)
-                result = *value;
-        });
-        return result;
-    }
-
-    explicit operator Describable&() const
-    {
-        OVEN_CORE_ASSERT(Is<Describable>(), "Field read as another type than its own !");
-        Describable* result = nullptr;
-        Visit([&]<typename Value>(Value* value) {
-            if constexpr (std::is_same_v<Value, Describable>)
-                result = value;
-        });
-        return *result;
-    }
-
-    template <typename T> void operator=(const T& newValue)
-    {
-        OVEN_CORE_ASSERT(Is<T>(), "Field written as another type than its own !");
-        Visit([&]<typename Value>(Value* value) {
-            if constexpr (std::is_same_v<Value, T>)
-                *value = newValue;
-        });
     }
 };
 
@@ -178,27 +169,4 @@ template <typename... Types> struct VariantRef : public Describable
         std::visit([&](auto& value) { visitField("Value", &value); }, *Variant);
     }
 };
-
-inline void Describable::Copy(Describable& from, Describable& to)
-{
-    OVEN_CORE_ASSERT(typeid(from) == typeid(to), "Cannot copy between different types !");
-
-    std::vector<FieldRef> sources;
-    from.DescribeFields([&](const char*, FieldRef source) { sources.push_back(source); });
-
-    size_t index = 0;
-    to.DescribeFields([&](const char*, FieldRef target) {
-        sources[index++].Visit([&]<typename S>(S* sourceValue) {
-            target.Visit([&]<typename T>(T* targetValue) {
-                if constexpr (!std::is_same_v<S, T>)
-                    return;
-                else if constexpr (std::is_same_v<T, Describable>)
-                    Copy(*sourceValue, *targetValue); // nested object
-                else
-                    *targetValue = *sourceValue;
-            });
-        });
-    });
-    to.OnFieldsChanged();
-}
 } // namespace Oven

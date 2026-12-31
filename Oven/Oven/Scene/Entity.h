@@ -45,8 +45,9 @@ public:
     Component& GetComponent(entt::id_type id) const;
     void RemoveComponent(entt::id_type id); // does not call Scene::OnComponentRemoved
 
-    UUID GetUUID() { return GetComponent<IDComponent>().ID; }
-    operator bool() const { return m_EntityHandle != entt::null; }
+    UUID GetUUID() const { return GetComponent<IDComponent>().ID; }
+    // False if there is no entity, or if it was destroyed.
+    operator bool() const { return m_Scene && m_Scene->m_Registry.valid(m_EntityHandle); }
 
     operator std::uint32_t() const { return (uint32_t)m_EntityHandle; }
     operator entt::entity() const { return m_EntityHandle; }
