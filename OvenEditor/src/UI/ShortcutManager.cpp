@@ -41,7 +41,8 @@ void ShortcutManager::Update(const EditorPanel* activePanel)
             chosen = &entry;
     }
 
-    if (chosen)
+    // An open menu can refer to an entity or a scene that a shortcut would destroy.
+    if (chosen && !ImGui::IsPopupOpen("", ImGuiPopupFlags_AnyPopup))
         chosen->Shortcut.Action();
 }
 } // namespace Oven

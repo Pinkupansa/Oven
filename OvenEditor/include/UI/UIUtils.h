@@ -3,9 +3,6 @@
 #include <imgui_internal.h>
 #include <glm/glm.hpp>
 #include <string>
-#include <algorithm>
-#include <typeinfo>
-#include <utility>
 #include "UI/EditorColors.h"
 
 namespace Oven
@@ -15,7 +12,6 @@ class UIUtils
 {
 public:
     constexpr static float SHADOW_HEIGHT_RATIO = 0.08f;
-    constexpr static float PRESS_Y_OFFSET = 1.5f;
     constexpr static float BEVEL_THICKNESS = 1.0f;
     constexpr static float BORDER_THICKNESS = 1.0f;
 
@@ -28,6 +24,7 @@ public:
     // Property rows layout
     constexpr static float PROPERTY_RIGHT_MARGIN = 30.0f;
     constexpr static float PROPERTY_ITEM_SPACING = 4.0f;
+    constexpr static const char* VALUE_FORMAT = "%.2f";
 
     // ======================================================================
     // Couleurs / dessin bas niveau
@@ -80,8 +77,7 @@ public:
     // Socle commun : zone cliquable + cadre, puis délègue le dessin du contenu.
     // renderContent(ImDrawList*, ImVec2 center, ImVec2 size, ImU32 contentColor)
     template <typename RenderContentFunc>
-    static bool
-    TactileButtonCore(const char* str_id, const ImVec2& size_arg, float rounding, RenderContentFunc&& renderContent)
+    static bool TactileButtonCore(const char* str_id, const ImVec2& size_arg, RenderContentFunc&& renderContent)
     {
         const float frameHeight = ImGui::GetFrameHeight();
         const ImVec2 size = ResolveSize(size_arg, ImVec2(frameHeight, frameHeight));
@@ -96,7 +92,7 @@ public:
         const bool hovered = ImGui::IsItemHovered();
 
         ImDrawList* drawList = ImGui::GetWindowDrawList();
-        DrawTactileFrame(drawList, pos, size, rounding, hovered);
+        DrawTactileFrame(drawList, pos, size, hovered);
 
         const ImVec2 center(pos.x + size.x * 0.5f, pos.y + size.y * 0.5f);
         renderContent(drawList, center, size, ToImU32(COLOR_TEXT_DEFAULT));
@@ -104,10 +100,7 @@ public:
         return pressed;
     }
 
-    // Text Gradient Button
-    static bool TactileGradientButton(
-        const char* label, const ImVec2& size_arg = ImVec2(0, 0), float rounding = EDITOR_THEME.ButtonRounding
-    )
+    static bool TactileGradientButton(const char* label, const ImVec2& size_arg = ImVec2(0, 0))
     {
         const ImGuiStyle& style = ImGui::GetStyle();
         const char* labelEnd = ImGui::FindRenderedTextEnd(label); // ignore la partie "##id"
@@ -115,53 +108,43 @@ public:
         const ImVec2 size =
             ResolveSize(size_arg, ImVec2(textSize.x + style.FramePadding.x * 2.0f, ImGui::GetFrameHeight()));
 
-        return TactileButtonCore(label, size, rounding, [&](ImDrawList* drawList, ImVec2 center, ImVec2, ImU32 color) {
+        return TactileButtonCore(label, size, [&](ImDrawList* drawList, ImVec2 center, ImVec2, ImU32 color) {
             const ImVec2 textPos(center.x - textSize.x * 0.5f, center.y - textSize.y * 0.5f);
             drawList->AddText(textPos, color, label, labelEnd);
         });
     }
 
-    // Burger Icon Button
-    static bool TactileBurgerButton(
-        const char* str_id, const ImVec2& size_arg = ImVec2(0, 0), float rounding = EDITOR_THEME.ButtonRounding
-    )
+    static bool TactileBurgerButton(const char* str_id, const ImVec2& size_arg = ImVec2(0, 0))
     {
-        return TactileButtonCore(
-            str_id, size_arg, rounding, [](ImDrawList* drawList, ImVec2 center, ImVec2 size, ImU32 color) {
-                const float minDim = ImMin(size.x, size.y);
-                const float barWidth = minDim * BURGER_WIDTH_RATIO;
-                const float barHeight = ImMax(1.0f, minDim * BURGER_BAR_HEIGHT_RATIO);
-                const float barGap = minDim * BURGER_BAR_GAP_RATIO;
-                const float totalHeight = (3.0f * barHeight) + (2.0f * barGap);
+        return TactileButtonCore(str_id, size_arg, [](ImDrawList* drawList, ImVec2 center, ImVec2 size, ImU32 color) {
+            const float minDim = ImMin(size.x, size.y);
+            const float barWidth = minDim * BURGER_WIDTH_RATIO;
+            const float barHeight = ImMax(1.0f, minDim * BURGER_BAR_HEIGHT_RATIO);
+            const float barGap = minDim * BURGER_BAR_GAP_RATIO;
+            const float totalHeight = (3.0f * barHeight) + (2.0f * barGap);
 
-                const float leftX = center.x - (barWidth * 0.5f);
-                const float rightX = center.x + (barWidth * 0.5f);
-                const float startY = center.y - (totalHeight * 0.5f);
+            const float leftX = center.x - (barWidth * 0.5f);
+            const float rightX = center.x + (barWidth * 0.5f);
+            const float startY = center.y - (totalHeight * 0.5f);
 
-                for (int i = 0; i < 3; ++i)
-                {
-                    const float y = startY + i * (barHeight + barGap);
-                    drawList->AddRectFilled(
-                        ImVec2(leftX, y), ImVec2(rightX, y + barHeight), color, BURGER_BAR_ROUNDING
-                    );
-                }
+            for (int i = 0; i < 3; ++i)
+            {
+                const float y = startY + i * (barHeight + barGap);
+                drawList->AddRectFilled(
+                    ImVec2(leftX, y), ImVec2(rightX, y + barHeight), color, BURGER_BAR_ROUNDING
+                );
             }
-        );
+        });
     }
 
-    // Image Button
     // - imageSize : taille de l'image affichée
     // - size_arg  : taille totale du bouton (0 = imageSize + FramePadding * 2, comme ImGui::ImageButton)
-    // - uv0 / uv1 : passer (0,1) / (1,0) pour une texture OpenGL chargée à l'envers
     // - tint      : blanc = couleurs d'origine de l'image
     static bool TactileImageButton(
         const char* str_id,
         ImTextureID textureId,
         const ImVec2& imageSize,
         const ImVec2& size_arg = ImVec2(0, 0),
-        float rounding = EDITOR_THEME.ButtonRounding,
-        const ImVec2& uv0 = ImVec2(0, 0),
-        const ImVec2& uv1 = ImVec2(1, 1),
         const ImVec4& tint = ImVec4(1, 1, 1, 1)
     )
     {
@@ -169,11 +152,11 @@ public:
         const ImVec2 size =
             ResolveSize(size_arg, ImVec2(imageSize.x + padding.x * 2.0f, imageSize.y + padding.y * 2.0f));
 
-        return TactileButtonCore(str_id, size, rounding, [&](ImDrawList* drawList, ImVec2 center, ImVec2, ImU32) {
+        return TactileButtonCore(str_id, size, [&](ImDrawList* drawList, ImVec2 center, ImVec2, ImU32) {
             // Arrondi au pixel pour éviter une image floue
             const ImVec2 imgMin = ImFloor(ImVec2(center.x - imageSize.x * 0.5f, center.y - imageSize.y * 0.5f));
             const ImVec2 imgMax(imgMin.x + imageSize.x, imgMin.y + imageSize.y);
-            drawList->AddImage(textureId, imgMin, imgMax, uv0, uv1, ToImU32(tint));
+            drawList->AddImage(textureId, imgMin, imgMax, ImVec2(0, 0), ImVec2(1, 1), ToImU32(tint));
         });
     }
 
@@ -196,12 +179,10 @@ public:
         ImGui::TableSetupColumn("Controls", ImGuiTableColumnFlags_WidthStretch);
         ImGui::TableNextRow();
 
-        // Column 0: Text Label
         ImGui::TableSetColumnIndex(0);
         ImGui::AlignTextToFramePadding();
         ImGui::TextUnformatted(label);
 
-        // Column 1: Controls
         ImGui::TableSetColumnIndex(1);
         return true;
     }
@@ -224,37 +205,27 @@ public:
         return changed;
     }
 
-    // String Buffer Overload
     static bool InputField(const char* label, char* buffer, float columnWidth = 100.0f)
     {
         return PropertyRow(label, columnWidth, [&] {
-            ScopedStyleVar spacing(ImGuiStyleVar_ItemSpacing, ImVec2(PROPERTY_ITEM_SPACING, 0.0f));
             SetPropertyItemWidth();
             // ATTENTION : sizeof(buffer) vaut la taille d'un pointeur (8), pas celle du tableau.
             return ImGui::InputText("##value", buffer, sizeof(buffer));
         });
     }
 
-    // Single Float Drag Control
     static bool DrawFloatControl(
         const char* label,
         float& value,
         float resetValue = 0.0f,
         float columnWidth = 100.0f,
-        float speed = 0.1f,
-        float min = 0.0f,
-        float max = 0.0f,
-        const char* format = "%.2f",
-        bool variableSpeed = true
+        float speed = 0.1f
     )
     {
-        (void)variableSpeed; // pas encore utilisé
-
         return PropertyRow(label, columnWidth, [&] {
-            ScopedStyleVar spacing(ImGuiStyleVar_ItemSpacing, ImVec2(PROPERTY_ITEM_SPACING, 0.0f));
             SetPropertyItemWidth();
 
-            bool changed = ImGui::DragFloat("##value", &value, speed, min, max, format);
+            bool changed = ImGui::DragFloat("##value", &value, speed, 0.0f, 0.0f, VALUE_FORMAT);
             changed |= ResetOnRightClick(value, resetValue);
             return changed;
         });
@@ -270,19 +241,16 @@ public:
     static constexpr AxisInfo g_AxisConfigs[] = {
         {"X", "##X", ImVec4{0.85f, 0.25f, 0.25f, 1.0f}},
         {"Y", "##Y", ImVec4{0.25f, 0.75f, 0.25f, 1.0f}},
-        {"Z", "##Z", ImVec4{0.25f, 0.45f, 0.90f, 1.0f}},
-        {"W", "##W", ImVec4{0.85f, 0.65f, 0.25f, 1.0f}}
+        {"Z", "##Z", ImVec4{0.25f, 0.45f, 0.90f, 1.0f}}
     };
 
-    // Generic vector control renderer
     static bool DrawVecControlImpl(
         const char* label,
         float* values,
         int count,
         float resetValue = 0.0f,
         float columnWidth = 100.0f,
-        float speed = 0.1f,
-        const char* format = "%.2f"
+        float speed = 0.1f
     )
     {
         IM_ASSERT(count >= 1 && count <= IM_ARRAYSIZE(g_AxisConfigs));
@@ -311,19 +279,16 @@ public:
             {
                 const AxisInfo& axis = g_AxisConfigs[i];
 
-                // Axis label
                 {
                     ScopedStyleColor textColor(ImGuiCol_Text, axis.color);
                     ScopedFont font(boldFont);
-                    ImGui::AlignTextToFramePadding();
                     ImGui::TextUnformatted(axis.label);
                 }
 
                 ImGui::SameLine();
 
-                // Axis value
                 ImGui::SetNextItemWidth(inputWidth);
-                changed |= ImGui::DragFloat(axis.id, &values[i], speed, 0.0f, 0.0f, format);
+                changed |= ImGui::DragFloat(axis.id, &values[i], speed, 0.0f, 0.0f, VALUE_FORMAT);
                 changed |= ResetOnRightClick(values[i], resetValue);
 
                 if (i < count - 1)
@@ -333,40 +298,24 @@ public:
         });
     }
 
-    // Vector2 Control
     static bool DrawVec2Control(
         const char* label,
         glm::vec2& values,
         float resetValue = 0.0f,
         float columnWidth = 100.0f,
-        float speed = 0.1f,
-        const char* format = "%.2f"
+        float speed = 0.1f
     )
-    { return DrawVecControlImpl(label, &values.x, 2, resetValue, columnWidth, speed, format); }
+    { return DrawVecControlImpl(label, &values.x, 2, resetValue, columnWidth, speed); }
 
-    // Vector3 Control
     static bool DrawVec3Control(
         const char* label,
         glm::vec3& values,
         float resetValue = 0.0f,
         float columnWidth = 100.0f,
-        float speed = 0.1f,
-        const char* format = "%.2f"
+        float speed = 0.1f
     )
-    { return DrawVecControlImpl(label, &values.x, 3, resetValue, columnWidth, speed, format); }
+    { return DrawVecControlImpl(label, &values.x, 3, resetValue, columnWidth, speed); }
 
-    // Vector4 Control
-    static bool DrawVec4Control(
-        const char* label,
-        glm::vec4& values,
-        float resetValue = 0.0f,
-        float columnWidth = 100.0f,
-        float speed = 0.1f,
-        const char* format = "%.2f"
-    )
-    { return DrawVecControlImpl(label, &values.x, 4, resetValue, columnWidth, speed, format); }
-
-    // Combo Box / Dropdown Control with Left-Aligned Label
     template <typename EnumType>
     static bool DrawComboControl(
         const char* label,
@@ -434,8 +383,7 @@ public:
             ImGui::Separator();
             {
                 ScopedFont font(GetBoldFont());
-                // Correct template type hashing for unique tree nodes
-                open = ImGui::TreeNodeEx((void*)typeid(T).hash_code(), treeNodeFlags, "%s", name.c_str());
+                open = ImGui::TreeNodeEx(name.c_str(), treeNodeFlags);
             }
             // Align button to right edge
             ImGui::SameLine(ImGui::GetContentRegionAvail().x - buttonSize.x);
@@ -464,18 +412,32 @@ public:
         ImGui::PopID();
     }
 
-    static bool MenuItem(const char* label)
-    {
-        ScopedStyleVar padding(ImGuiStyleVar_FramePadding, ImVec2(12.0f, 6.0f));
-        ScopedStyleVar align(ImGuiStyleVar_SelectableTextAlign, ImVec2(0.5f, 0.5f));
-        return ImGui::MenuItem(label);
-    }
-
     static void CenterElement(float elementWidth)
     {
-        const float offsetX = (ImGui::GetContentRegionAvail().x - elementWidth) * 0.5f;
+        const float offsetX = ImFloor((ImGui::GetContentRegionAvail().x - elementWidth) * 0.5f);
         if (offsetX > 0.0f)
             ImGui::SetCursorPosX(ImGui::GetCursorPosX() + offsetX);
+    }
+
+    // Like ImGui::TextWrapped, with each line centered
+    static void TextWrappedCentered(const std::string& text)
+    {
+        const float width = ImGui::GetContentRegionAvail().x;
+        const char* line = text.c_str();
+        const char* end = line + text.size();
+
+        ImGui::BeginGroup();
+        {
+            ScopedStyleVar spacing(ImGuiStyleVar_ItemSpacing, ImVec2(0.0f, 0.0f));
+            while (line < end)
+            {
+                const char* lineEnd = ImGui::GetFont()->CalcWordWrapPosition(ImGui::GetFontSize(), line, end, width);
+                CenterElement(ImGui::CalcTextSize(line, lineEnd).x);
+                ImGui::TextUnformatted(line, lineEnd);
+                line = ImTextCalcWordWrapNextLineStart(lineEnd, end);
+            }
+        }
+        ImGui::EndGroup();
     }
 
     static void PanelContentSeparator() { ImGui::Dummy(ImVec2(0.0f, 1.0f)); }
@@ -502,21 +464,10 @@ private:
 
     struct ScopedFont
     {
-        explicit ScopedFont(ImFont* font) : m_Pushed(font != nullptr)
-        {
-            if (m_Pushed)
-                ImGui::PushFont(font);
-        }
-        ~ScopedFont()
-        {
-            if (m_Pushed)
-                ImGui::PopFont();
-        }
+        explicit ScopedFont(ImFont* font) { ImGui::PushFont(font); }
+        ~ScopedFont() { ImGui::PopFont(); }
         ScopedFont(const ScopedFont&) = delete;
         ScopedFont& operator=(const ScopedFont&) = delete;
-
-    private:
-        bool m_Pushed;
     };
 
     // ======================================================================
@@ -527,11 +478,8 @@ private:
     static ImVec2 ResolveSize(const ImVec2& size, const ImVec2& fallback)
     { return ImVec2(size.x > 0.0f ? size.x : fallback.x, size.y > 0.0f ? size.y : fallback.y); }
 
-    static ImFont* GetBoldFont()
-    {
-        ImGuiIO& io = ImGui::GetIO();
-        return io.Fonts->Fonts.Size > 0 ? io.Fonts->Fonts[0] : nullptr;
-    }
+    // The first font loaded by EditorLayer
+    static ImFont* GetBoldFont() { return ImGui::GetIO().Fonts->Fonts[0]; }
 
     static float GetPropertyAvailWidth() { return ImGui::GetContentRegionAvail().x - PROPERTY_RIGHT_MARGIN; }
 
@@ -547,12 +495,12 @@ private:
     }
 
     // Cadre commun à tous les boutons tactiles : fond dégradé, ombre, biseau, contour
-    static void
-    DrawTactileFrame(ImDrawList* drawList, const ImVec2& pos, const ImVec2& size, float rounding, bool hovered)
+    static void DrawTactileFrame(ImDrawList* drawList, const ImVec2& pos, const ImVec2& size, bool hovered)
     {
         const ImVec2 maxPos(pos.x + size.x, pos.y + size.y);
         const ImVec4 base = COLOR_BUTTON_DEFAULT;
         const float relief = EDITOR_THEME.ButtonRelief;
+        const float rounding = EDITOR_THEME.ButtonRounding;
 
         // Le survol reste le seul changement d'état visible
         const float lift = hovered ? 0.045f : 0.0f;

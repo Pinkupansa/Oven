@@ -4,6 +4,8 @@ namespace Oven
 {
 
 static std::filesystem::path s_AssetsPath = "OvenEditor/assets";
+static float padding = 16.0f;
+static float thumbnailSize = 64.0f;
 
 ContentBrowserPanel::ContentBrowserPanel() : m_CurrentDirectory(s_AssetsPath) {}
 void ContentBrowserPanel::OnImGuiRender()
@@ -18,8 +20,6 @@ void ContentBrowserPanel::OnImGuiRender()
         }
     }
 
-    static float padding = 16.0f;
-    static float thumbnailSize = 64.0f;
     float cellSize = thumbnailSize + padding;
 
     float panelWidth = ImGui::GetContentRegionAvail().x;
@@ -34,45 +34,26 @@ void ContentBrowserPanel::OnImGuiRender()
         auto relativePath = std::filesystem::relative(p, s_AssetsPath);
         if (p.path().extension() == OVEN_META_FILE_EXTENSION)
             continue;
-        ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0, 0, 0, 0));
-        ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(0, 0, 0, 0));
-        ImGui::PushStyleColor(ImGuiCol_BorderShadow, ImVec4(0, 0, 0, 0));
 
-        ImGui::ImageButton(
-            p.path().filename().c_str(),
-            (ImTextureID)(p.is_directory() ? m_IconTheme.FolderIcon->GetRendererID() : GetFileIcon(p)->GetRendererID()),
-            {thumbnailSize, thumbnailSize},
-            {0, 1},
-            {1, 0}
-        );
-        if (ImGui::BeginDragDropSource())
-        {
-            // 1. Get the native path pointer directly from std::filesystem::path
-            const auto* itemPath = p.path().c_str();
+        const UIEvents::ClickEvents events = DrawFileItem(p);
+        if (events.Clicked || events.RightClicked)
+            m_SelectedFile = p.path();
+        if (events.DoubleClicked && p.is_directory())
+            m_CurrentDirectory /= p.path().filename();
 
-            // 2. Calculate full byte size including the null terminator
-            size_t sizeInBytes = (p.path().native().size() + 1) * sizeof(std::filesystem::path::value_type);
-
-            ImGui::SetDragDropPayload("CONTENT_BROWSER_ITEM", itemPath, sizeInBytes, ImGuiCond_Once);
-            ImGui::EndDragDropSource();
-        }
-        ImGui::PopStyleColor(3);
-
-        if (ImGui::IsItemHovered() && ImGui::IsMouseClicked(ImGuiMouseButton_Left)) {}
-        if (ImGui::IsItemHovered() && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
-        {
-            if (p.is_directory())
-            {
-                m_CurrentDirectory /= p.path().filename();
-            }
-            else
-            {
-            }
-        }
-        ImGui::TextWrapped("%s", p.path().filename().c_str());
         ImGui::NextColumn();
     }
     ImGui::Columns(1);
+
+    const UIEvents::ClickEvents events = UIEvents::GetEmptySpaceEvents();
+    if (events.Clicked)
+        m_SelectedFile.clear();
+    if (events.RightClicked)
+    {
+        m_ContextMenu->Open();
+        m_ContextMenu->AddItem("Create Script", nullptr); // TODO
+    }
+
     ImGui::End();
 }
 void ContentBrowserPanel::OnEvent(Event& e) {}
@@ -90,8 +71,9 @@ void ContentBrowserPanel::OnAttach()
     m_IconTheme.SceneIcon = Texture2D::Create("OvenEditor/resources/icons/scene.png");
 }
 
-Ref<Texture2D> ContentBrowserPanel::GetFileIcon(std::filesystem::path path)
+Ref<Texture2D> ContentBrowserPanel::GetFileIcon(const DirectoryEntry& p)
 {
+    std::filesystem::path path = p.path();
     std::string extension = path.extension().string();
     if (extension == ".png")
     {
@@ -122,6 +104,42 @@ Ref<Texture2D> ContentBrowserPanel::GetFileIcon(std::filesystem::path path)
         return m_IconTheme.SceneIcon;
     }
     return m_IconTheme.DefaultIcon;
+}
+
+UIEvents::ClickEvents ContentBrowserPanel::DrawFileItem(const DirectoryEntry& p)
+{
+    const std::string name = p.path().filename().string();
+    const ImGuiStyle& style = ImGui::GetStyle();
+    const ImVec2 start = ImGui::GetCursorPos();
+    const float width = ImGui::GetContentRegionAvail().x;
+    const ImVec2 nameSize = ImGui::CalcTextSize(name.c_str(), nullptr, false, width);
+
+    // One invisible block under the thumbnail and the name: both react as a single item.
+    ImGui::PushID(name.c_str());
+    ImGui::InvisibleButton("##File", {width, thumbnailSize + style.ItemSpacing.y + nameSize.y});
+    const UIEvents::ClickEvents events = UIEvents::GetItemEvents();
+    UIEvents::DragFile(p.path());
+    ImGui::PopID();
+
+    ImGui::SetCursorPos(start);
+    UIUtils::CenterElement(thumbnailSize);
+    RenderFileThumbnail(p);
+    if (m_SelectedFile == p.path())
+    {
+        ImVec2 min = ImGui::GetCursorScreenPos();
+        min.x += ImFloor((width - nameSize.x) * 0.5f);
+        const ImVec2 max(min.x + nameSize.x, min.y + nameSize.y);
+        ImGui::GetWindowDrawList()->AddRectFilled(min, max, ImGui::GetColorU32(COLOR_TEXT_SELECTED));
+    }
+    UIUtils::TextWrappedCentered(name);
+
+    return events;
+}
+
+void ContentBrowserPanel::RenderFileThumbnail(const DirectoryEntry& p)
+{
+    const Ref<Texture2D> icon = p.is_directory() ? m_IconTheme.FolderIcon : GetFileIcon(p);
+    ImGui::Image((ImTextureID)icon->GetRendererID(), {thumbnailSize, thumbnailSize}, {0, 1}, {1, 0});
 }
 
 } // namespace Oven

@@ -159,13 +159,8 @@ void SceneSerializer::Serialize(const std::string& filepath)
     out << YAML::Key << "Scene" << YAML::Value << "Untitled";
     out << YAML::Key << "Entities" << YAML::Value << YAML::BeginSeq;
 
-    for (auto entHandle : m_Scene->m_Registry.view<entt::entity>())
-    {
-        Entity entity = {entHandle, m_Scene.get()};
-        if (!entity)
-            return;
+    for (Entity entity : m_Scene->GetEntities())
         SerializeEntity(out, entity);
-    }
 
     out << YAML::EndSeq;
     out << YAML::EndMap;
@@ -233,10 +228,7 @@ bool SceneSerializer::Deserialize(const std::string& filepath)
 
         std::vector<Entity> entities;
         for (const auto& node : data["Entities"])
-        {
-            Entity& entity = entities.emplace_back(m_Scene->m_Registry.create(), m_Scene.get());
-            entity.AddComponent<IDComponent>(node["Entity"].as<UUID>());
-        }
+            entities.push_back(m_Scene->CreateEmptyEntity(node["Entity"].as<UUID>()));
 
         // Once all the entities exist, since a field can refer to any of them.
         size_t index = 0;
@@ -260,8 +252,7 @@ std::string SceneSerializer::EntityToString(Entity entity)
 
 Entity SceneSerializer::EntityFromString(const std::string& text)
 {
-    Entity entity = {m_Scene->m_Registry.create(), m_Scene.get()};
-    entity.AddComponent<IDComponent>(UUID());
+    Entity entity = m_Scene->CreateEmptyEntity(UUID());
     DeserializeEntity(YAML::Load(text), entity, *m_Scene);
     return entity;
 }

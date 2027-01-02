@@ -44,5 +44,7 @@ layout(binding = 0) uniform sampler2D u_Textures[16];
 
 void main() {
     color = texture(u_Textures[int(v_TexIndex)], v_TexUV * v_TilingFactor) * v_Color;
+    if (color.a == 0.0)
+        discard; // no depth and no entity id for the transparent parts
     entityID = v_EntityID;
 }

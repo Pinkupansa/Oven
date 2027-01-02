@@ -6,6 +6,7 @@
 #include "EditorContext.h"
 #include <filesystem>
 #include "EditorEvent.h"
+#include "UI/ContextMenu.h"
 namespace Oven
 {
 class EditorLayer : public Layer
@@ -21,6 +22,7 @@ public:
 
 private:
     friend class ScenePanel;
+    void DrawMenuBar();
     void AddShortcuts();
     void SetDefaultTheme();
     void ApplyTheme();
@@ -53,6 +55,7 @@ private:
 
     // Panels
     std::vector<Scope<EditorPanel>> m_Panels;
+    ContextMenu m_ContextMenu;
     EditorContext m_Context;
     ShortcutManager m_ShortcutManager;
 

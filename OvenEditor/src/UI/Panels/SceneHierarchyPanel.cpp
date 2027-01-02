@@ -2,7 +2,7 @@
 #include "imgui.h"
 #include "Oven/Scene/Components.h"
 #include "Oven/Scene/SceneSerializer.h"
-
+#include "UI/UIEvents.h"
 namespace Oven
 {
 
@@ -11,32 +11,27 @@ void SceneHierarchyPanel::OnImGuiRender()
     ImGui::Begin("Scene Entities");
     UpdateActivePanel();
     UIUtils::PanelContentSeparator();
-    m_Context->GetActiveScene()->m_Registry.view<NameComponent>().each([&](auto entity, auto nameComponent) {
-        DrawEntityNode({entity, m_Context->GetActiveScene().get()});
-    });
 
-    UIUtils::CenterElement(100);
+    const std::vector<Entity>& entities = m_Context->GetActiveScene()->GetEntities();
+    for (auto it = entities.rbegin(); it != entities.rend(); ++it) // the newest first
+        DrawEntityNode(*it);
 
-    if (UIUtils::TactileGradientButton("Create Entity", {100.0f, 20.0f}))
-    {
+    UIUtils::CenterElement(20);
 
-        Entity e = m_Context->GetActiveScene()->CreateEntity("Entity");
-        m_Context->SelectEntity(e);
-    }
-    if (ImGui::IsMouseDown(0) && ImGui::IsWindowHovered())
+    if (UIUtils::TactileGradientButton("+", {20.0f, 20.0f}))
+        CreateEntity();
+
+    const UIEvents::ClickEvents events = UIEvents::GetEmptySpaceEvents();
+    if (events.Clicked)
         m_Context->ClearSelection();
-
-    if (ImGui::BeginPopupContextWindow(
-            "##HierarchyContext", ImGuiPopupFlags_MouseButtonRight | ImGuiPopupFlags_NoOpenOverItems
-        ))
+    if (events.RightClicked)
     {
-        if (UIUtils::MenuItem("Create Entity"))
-        {
-            Entity e = m_Context->GetActiveScene()->CreateEntity("Entity");
-            m_Context->SelectEntity(e);
-        }
-        ImGui::EndPopup();
+        m_ContextMenu->Open();
+        m_ContextMenu->AddItem("Create/Empty", [this] { CreateEntity(); });
+        m_ContextMenu->AddItem("Create/Camera", [this] { CreateEntity().AddComponent<CameraComponent>(); });
+        m_ContextMenu->AddItem("Create/Sprite", [this] { CreateEntity().AddComponent<SpriteRendererComponent>(); });
     }
+
     ImGui::End();
 }
 
@@ -51,29 +46,19 @@ void SceneHierarchyPanel::DrawEntityNode(Entity entity)
     ImGui::PushStyleColor(ImGuiCol_Header, COLOR_HOVERED_DEFAULT);
     bool opened = ImGui::TreeNodeEx((void*)(uint64_t)(uint32_t)entity, flags, "%s", name.c_str());
     ImGui::PopStyleColor();
-    bool entityDeleted = false;
-    bool entityDuplicated = false;
 
-    if (ImGui::IsItemClicked())
-    {
+    const UIEvents::ClickEvents events = UIEvents::GetItemEvents();
+    if (events.Clicked)
         m_Context->SelectEntity(entity);
-    }
-    if (ImGui::BeginPopupContextItem())
+    if (events.RightClicked)
     {
-        if (UIUtils::MenuItem("Duplicate Entity"))
-            entityDuplicated = true;
-        if (UIUtils::MenuItem("Delete Entity"))
-            entityDeleted = true;
-        ImGui::EndPopup();
+        m_ContextMenu->Open();
+        m_ContextMenu->AddItem("Duplicate Entity", [this, entity] { DuplicateEntity(entity); });
+        m_ContextMenu->AddItem("Delete Entity", [this, entity] { DeleteEntity(entity); });
     }
+
     if (opened)
-    {
         ImGui::TreePop();
-    }
-    if (entityDuplicated)
-        DuplicateEntity(entity);
-    if (entityDeleted)
-        DeleteEntity(entity);
 }
 
 std::vector<Shortcut> SceneHierarchyPanel::GetShortcuts()
@@ -91,6 +76,13 @@ std::vector<Shortcut> SceneHierarchyPanel::GetShortcuts()
         // The delete key of Mac keyboards
         {.Key = OvenKey::Backspace, .Global = true, .Action = onSelection(&SceneHierarchyPanel::DeleteEntity)},
     };
+}
+
+Entity SceneHierarchyPanel::CreateEntity()
+{
+    Entity entity = m_Context->GetActiveScene()->CreateEntity();
+    m_Context->SelectEntity(entity);
+    return entity;
 }
 
 void SceneHierarchyPanel::CopyEntity(Entity entity)

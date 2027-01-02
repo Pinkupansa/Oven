@@ -21,6 +21,7 @@ public:
     Entity DuplicateEntity(Entity entity); // the copy gets its own UUID
     void DestroyEntity(Entity entity);
     Entity FindEntity(UUID uuid); // an empty Entity if the scene does not have it
+    const std::vector<Entity>& GetEntities() const { return m_Entities; } // from the oldest to the newest
 
     void OnRuntimeStart();
     void OnRuntimeStop();
@@ -31,15 +32,17 @@ public:
     entt::registry& Reg() { return m_Registry; }
 
 private:
+    Entity CreateEmptyEntity(UUID uuid); // only has an IDComponent
+
     template <typename T> void OnComponentAdded(Entity entity);
     template <typename T> void OnComponentRemoved(Entity entity);
 
 private:
     friend class Entity;
-    friend class SceneHierarchyPanel;
     friend class SceneSerializer;
 
     entt::registry m_Registry;
+    std::vector<Entity> m_Entities; // EnTT does not keep the order when an entity is destroyed
     uint32_t m_ViewportWidth = 1, m_ViewportHeight = 1;
 
     // Only exists while the scene is running.

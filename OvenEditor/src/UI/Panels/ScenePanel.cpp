@@ -5,6 +5,7 @@
 #include <string>
 #include "Oven/Debug/Instrumentor.h"
 #include "EditorEvent.h"
+#include "UI/UIEvents.h"
 namespace Oven
 {
 
@@ -167,20 +168,13 @@ void ScenePanel::OnImGuiRender()
     ImGui::Image(
         (ImTextureID)(uintptr_t)textureID, ImVec2{m_ViewportSize.x, m_ViewportSize.y}, ImVec2(0, 1), ImVec2(1, 0)
     );
-    if (ImGui::BeginDragDropTarget())
+    const auto file = UIEvents::FileDroppedOnItem();
+    if (file && file->extension() == ".oven" && m_EventCallback)
     {
-        if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("CONTENT_BROWSER_ITEM"))
-        {
-            const auto* path = payload->Data;
-            std::filesystem::path scenePath = (const std::filesystem::path::value_type*)path;
-            if (scenePath.extension() == ".oven" && m_EventCallback)
-            {
-                SceneOpenRequestedEvent event(scenePath);
-                m_EventCallback(event); // Emission de l'événement
-            }
-        }
-        ImGui::EndDragDropTarget();
+        SceneOpenRequestedEvent event(*file);
+        m_EventCallback(event);
     }
+
     Entity selectedEntity = m_Context->GetSelectedEntity();
     if (selectedEntity != m_LastSelectedEntity)
     {
@@ -216,49 +210,42 @@ void ScenePanel::OnImGuiRender()
         ImGuizmo::SetRect(
             m_ViewportScreenSpaceBounds[0].x, m_ViewportScreenSpaceBounds[0].y, m_ViewportSize.x, m_ViewportSize.y
         );
-        // Camera
-        auto camera = m_Context->GetActiveScene()->GetMainCamera();
-        if (camera)
+
+        // Entity transform
+        auto& transformComponent = selectedEntity.GetComponent<TransformComponent>();
+        glm::mat4 transform = transformComponent.GetTransform();
+
+        // snapping
+        bool snap = Input::KeyPressed(OvenKey::LeftShift);
+
+        float snapValue = 0.5f;
+        if (m_Context->GetCurrentTransformOperation() == TransformOperation::ROTATE)
         {
-            const glm::mat4 cameraProjection = camera.GetComponent<CameraComponent>().Camera.GetProjection();
-            glm::mat4 cameraView = glm::inverse(camera.GetComponent<TransformComponent>().GetTransform());
+            snapValue = 45.0f;
+        }
+        float snapValues[3] = {snapValue, snapValue, snapValue};
 
-            // Entity transform
-            auto& transformComponent = selectedEntity.GetComponent<TransformComponent>();
-            glm::mat4 transform = transformComponent.GetTransform();
+        // gizmo manipulation
 
-            // snapping
-            bool snap = Input::KeyPressed(OvenKey::LeftShift);
+        if (s_LastFocusedScenePanelID == m_ScenePanelID)
+        {
+            ImGuizmo::Manipulate(
+                glm::value_ptr(m_EditorCamera.GetViewMatrix()),
+                glm::value_ptr(m_EditorCamera.GetProjection()),
+                (ImGuizmo::OPERATION)m_Context->GetCurrentTransformOperation(),
+                (ImGuizmo::MODE)m_Context->GetCurrentTransformOperationMode(),
+                glm::value_ptr(transform),
+                nullptr,
+                snap ? snapValues : nullptr
+            );
 
-            float snapValue = 0.5f;
-            if (m_Context->GetCurrentTransformOperation() == TransformOperation::ROTATE)
+            if (ImGuizmo::IsUsing())
             {
-                snapValue = 45.0f;
-            }
-            float snapValues[3] = {snapValue, snapValue, snapValue};
-
-            // gizmo manipulation
-
-            if (s_LastFocusedScenePanelID == m_ScenePanelID)
-            {
-                ImGuizmo::Manipulate(
-                    glm::value_ptr(m_EditorCamera.GetViewMatrix()),
-                    glm::value_ptr(m_EditorCamera.GetProjection()),
-                    (ImGuizmo::OPERATION)m_Context->GetCurrentTransformOperation(),
-                    (ImGuizmo::MODE)m_Context->GetCurrentTransformOperationMode(),
-                    glm::value_ptr(transform),
-                    nullptr,
-                    snap ? snapValues : nullptr
-                );
-
-                if (ImGuizmo::IsUsing())
-                {
-                    glm::vec3 translation, rotation, scale;
-                    Maths::DecomposeTransform(transform, translation, rotation, scale);
-                    transformComponent.Translation = translation;
-                    transformComponent.Rotation = rotation;
-                    transformComponent.Scale = scale;
-                }
+                glm::vec3 translation, rotation, scale;
+                Maths::DecomposeTransform(transform, translation, rotation, scale);
+                transformComponent.Translation = translation;
+                transformComponent.Rotation = rotation;
+                transformComponent.Scale = scale;
             }
         }
     }

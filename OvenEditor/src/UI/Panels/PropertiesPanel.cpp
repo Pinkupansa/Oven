@@ -4,6 +4,7 @@
 #include <cstring> // En C++
 #include <glm/gtc/type_ptr.hpp>
 #include "UI/UIUtils.h"
+#include "UI/UIEvents.h"
 #include "Oven/Scene/TypeRegistry.h"
 #include <filesystem>
 
@@ -36,24 +37,17 @@ void PropertiesPanel::OnImGuiRender()
         DrawSelectionComponents();
         UIUtils::CenterElement(100);
         if (UIUtils::TactileGradientButton("Add Component", {100, 20}))
-            ImGui::OpenPopup("AddComponent");
-
-        if (ImGui::BeginPopup("AddComponent"))
         {
+            m_ContextMenu->Open();
             for (const auto& type : TypeRegistry::Get().Components)
             {
                 // TODO: list the scripts instead, once a NativeScriptComponent knows the name of its script
                 if (type.Name == "NativeScriptComponent" || entity.HasComponent(type.Id))
                     continue;
-
-                if (UIUtils::MenuItem(DisplayName(type.Name).c_str()))
-                {
-                    entity.AddComponent(type.Id);
-                    ImGui::CloseCurrentPopup();
-                }
+                m_ContextMenu->AddItem(DisplayName(type.Name), [entity, id = type.Id]() mutable {
+                    entity.AddComponent(id);
+                });
             }
-
-            ImGui::EndPopup();
         }
     }
 
@@ -146,17 +140,11 @@ void PropertiesPanel::DrawSelectionComponents()
         UIUtils::DrawComponent<SpriteRendererComponent>("Sprite Renderer", entity, [](auto& component) {
             ImGui::ColorEdit4("Color", glm::value_ptr(component.Color));
             ImGui::Button("Texture", ImVec2(100.0f, 0.0f));
-            if (ImGui::BeginDragDropTarget())
+            if (const auto file = UIEvents::FileDroppedOnItem())
             {
-                if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("CONTENT_BROWSER_ITEM"))
-                {
-                    std::filesystem::path path = (const std::filesystem::path::value_type*)payload->Data;
-                    if (path.extension() == ".jpg" || path.extension() == ".png" || path.extension() == ".jpeg")
-                    {
-                        component.Texture = AssetManager::GetAsset<Texture2D>(AssetManager::ImportAsset(path));
-                    }
-                }
-                ImGui::EndDragDropTarget();
+                const std::filesystem::path extension = file->extension();
+                if (extension == ".jpg" || extension == ".png" || extension == ".jpeg")
+                    component.Texture = AssetManager::GetAsset<Texture2D>(AssetManager::ImportAsset(*file));
             }
 
             UIUtils::DrawVec2Control("Tiling Factor", component.TilingFactor, 1.0f);

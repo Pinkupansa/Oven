@@ -40,9 +40,6 @@ void Toolbar::OnImGuiRender()
             (ImTextureID)icon->GetRendererID(),
             ImVec2(iconSize, iconSize),    // taille de l'image
             ImVec2(buttonSize, buttonSize), // taille totale du bouton
-            EDITOR_THEME.ButtonRounding,
-            ImVec2(0, 0),
-            ImVec2(1, 1),
             COLOR_TEXT_DEFAULT // the icons are white
         ))
     {

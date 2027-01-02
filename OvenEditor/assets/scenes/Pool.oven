@@ -1,0 +1,464 @@
+Scene: Untitled
+Entities:
+  - Entity: 6437482007422600208
+    NameComponent:
+      Name: Cue
+    SpriteRendererComponent:
+      Color: [0.976833999, 0.779387772, 0.414871603, 1]
+      Texture: 0
+      TilingFactor: [1, 1]
+    TransformComponent:
+      Translation: [-7.81889915, -1, 0.0616953075]
+      Rotation: [-0, 0, 0]
+      Scale: [4.87223339, 0.134672016, 1]
+  - Entity: 16304767148951624269
+    ColliderComponent:
+      Specs:
+        Density: 1
+        Friction: 0.600000024
+        Restitution: 1
+        IsTrigger: false
+      Geometry:
+        Type: 0
+        Value:
+          HalfExtents: [0.5, 0.5]
+      Offset: [0, 0]
+      Rotation: 0
+    NameComponent:
+      Name: Down
+    SpriteRendererComponent:
+      Color: [0.420849442, 0.272569358, 0.185238749, 1]
+      Texture: 0
+      TilingFactor: [1, 1]
+    TransformComponent:
+      Translation: [-2.12089014, -3.32161331, 0]
+      Rotation: [-0, 0, 0]
+      Scale: [10.2642307, 0.263266951, 0.999935865]
+  - Entity: 2448224474399559452
+    ColliderComponent:
+      Specs:
+        Density: 1
+        Friction: 0.600000024
+        Restitution: 1
+        IsTrigger: false
+      Geometry:
+        Type: 0
+        Value:
+          HalfExtents: [0.5, 0.5]
+      Offset: [0, 0]
+      Rotation: 0
+    NameComponent:
+      Name: Top
+    SpriteRendererComponent:
+      Color: [0.420849442, 0.272569358, 0.185238749, 1]
+      Texture: 0
+      TilingFactor: [1, 1]
+    TransformComponent:
+      Translation: [-2.12089014, 1.71690547, 0]
+      Rotation: [-0, 0, 0]
+      Scale: [10.2642307, 0.263266951, 0.999935865]
+  - Entity: 13019227599321431681
+    ColliderComponent:
+      Specs:
+        Density: 1
+        Friction: 0.600000024
+        Restitution: 1
+        IsTrigger: false
+      Geometry:
+        Type: 0
+        Value:
+          HalfExtents: [0.5, 0.5]
+      Offset: [0, 0]
+      Rotation: 0
+    NameComponent:
+      Name: Left
+    SpriteRendererComponent:
+      Color: [0.420849442, 0.272569358, 0.185238749, 1]
+      Texture: 0
+      TilingFactor: [1, 1]
+    TransformComponent:
+      Translation: [-7.12075329, -0.787569106, 0]
+      Rotation: [-0, 0, -1.57079637]
+      Scale: [5.13211536, 0.263266981, 0.999494672]
+  - Entity: 5048127057714170205
+    ColliderComponent:
+      Specs:
+        Density: 1
+        Friction: 0.600000024
+        Restitution: 1
+        IsTrigger: false
+      Geometry:
+        Type: 0
+        Value:
+          HalfExtents: [0.5, 0.5]
+      Offset: [0, 0]
+      Rotation: 0
+    NameComponent:
+      Name: Right
+    SpriteRendererComponent:
+      Color: [0.420849442, 0.272569358, 0.185238749, 1]
+      Texture: 0
+      TilingFactor: [1, 1]
+    TransformComponent:
+      Translation: [2.88420415, -0.787569106, 0]
+      Rotation: [-0, 0, -1.57079637]
+      Scale: [5.13211536, 0.263266981, 0.999317646]
+  - Entity: 12580308824690949582
+    NameComponent:
+      Name: Entity
+    SpriteRendererComponent:
+      Color: [0.00977921858, 0.31660229, 0.121135853, 1]
+      Texture: 0
+      TilingFactor: [1, 1]
+    TransformComponent:
+      Translation: [-2.1308198, -0.782792926, -0.100000001]
+      Rotation: [-0, 0, 0]
+      Scale: [9.86770058, 4.84800005, 1.00999999]
+  - Entity: 15479594468125945114
+    ColliderComponent:
+      Specs:
+        Density: 1
+        Friction: 0.600000024
+        Restitution: 1
+        IsTrigger: false
+      Geometry:
+        Type: 1
+        Value:
+          Radius: 0.5
+      Offset: [0, 0]
+      Rotation: 0
+    NameComponent:
+      Name: Ball
+    RigidbodyComponent:
+      Specs:
+        Type: 2
+        LinearDamping: 0
+        AngularDamping: 0
+        GravityScale: 1
+        FixedRotation: false
+    SpriteRendererComponent:
+      Color: [1, 1, 1, 1]
+      Texture: 10494731776551503563
+      TilingFactor: [1, 1]
+    TransformComponent:
+      Translation: [-4.83302975, -0.973524213, 0]
+      Rotation: [-0, 0, 0]
+      Scale: [0.365400016, 0.365400016, 0.365400016]
+  - Entity: 5945895591828529648
+    CameraComponent:
+      Camera:
+        ProjectionType: 1
+        OrthographicSize: 10
+        OrthographicNear: -1
+        OrthographicFar: 10
+        PerspectiveFOV: 0.785398185
+        PerspectiveNear: 0.00999999978
+        PerspectiveFar: 1000
+      Primary: true
+      AspectRatioMode: 0
+    NameComponent:
+      Name: Camera
+    TransformComponent:
+      Translation: [-1.45385289, 0, 9]
+      Rotation: [-0, 0, 0]
+      Scale: [1, 1, 1]
+  - Entity: 18411191549994414080
+    ColliderComponent:
+      Specs:
+        Density: 1
+        Friction: 0.600000024
+        Restitution: 1
+        IsTrigger: false
+      Geometry:
+        Type: 1
+        Value:
+          Radius: 0.5
+      Offset: [0, 0]
+      Rotation: 0
+    NameComponent:
+      Name: Ball
+    RigidbodyComponent:
+      Specs:
+        Type: 2
+        LinearDamping: 0
+        AngularDamping: 0
+        GravityScale: 1
+        FixedRotation: false
+    SpriteRendererComponent:
+      Color: [0.926640928, 0.12164396, 0.12164396, 1]
+      Texture: 10494731776551503563
+      TilingFactor: [1, 1]
+    TransformComponent:
+      Translation: [-1.12069798, -0.922384858, 0]
+      Rotation: [-0, 0, 0]
+      Scale: [0.329627335, 0.329627335, 0.329627335]
+  - Entity: 16520813501600410820
+    ColliderComponent:
+      Specs:
+        Density: 1
+        Friction: 0.600000024
+        Restitution: 1
+        IsTrigger: false
+      Geometry:
+        Type: 1
+        Value:
+          Radius: 0.5
+      Offset: [0, 0]
+      Rotation: 0
+    NameComponent:
+      Name: Ball
+    RigidbodyComponent:
+      Specs:
+        Type: 2
+        LinearDamping: 0
+        AngularDamping: 0
+        GravityScale: 1
+        FixedRotation: false
+    SpriteRendererComponent:
+      Color: [0.926640928, 0.12164396, 0.12164396, 1]
+      Texture: 10494731776551503563
+      TilingFactor: [1, 1]
+    TransformComponent:
+      Translation: [-0.830019712, -1.07630908, 0]
+      Rotation: [-0, 0, 0]
+      Scale: [0.329627335, 0.329627335, 0.329627335]
+  - Entity: 1292058947077994582
+    ColliderComponent:
+      Specs:
+        Density: 1
+        Friction: 0.600000024
+        Restitution: 1
+        IsTrigger: false
+      Geometry:
+        Type: 1
+        Value:
+          Radius: 0.5
+      Offset: [0, 0]
+      Rotation: 0
+    NameComponent:
+      Name: Ball
+    RigidbodyComponent:
+      Specs:
+        Type: 2
+        LinearDamping: 0
+        AngularDamping: 0
+        GravityScale: 1
+        FixedRotation: false
+    SpriteRendererComponent:
+      Color: [0.926640928, 0.12164396, 0.12164396, 1]
+      Texture: 10494731776551503563
+      TilingFactor: [1, 1]
+    TransformComponent:
+      Translation: [-0.548088908, -0.894813359, 0]
+      Rotation: [-0, 0, 0]
+      Scale: [0.329627335, 0.329627335, 0.329627335]
+  - Entity: 11616353080167141572
+    ColliderComponent:
+      Specs:
+        Density: 1
+        Friction: 0.600000024
+        Restitution: 1
+        IsTrigger: false
+      Geometry:
+        Type: 1
+        Value:
+          Radius: 0.5
+      Offset: [0, 0]
+      Rotation: 0
+    NameComponent:
+      Name: Ball
+    RigidbodyComponent:
+      Specs:
+        Type: 2
+        LinearDamping: 0
+        AngularDamping: 0
+        GravityScale: 1
+        FixedRotation: false
+    SpriteRendererComponent:
+      Color: [0.926640928, 0.12164396, 0.12164396, 1]
+      Texture: 10494731776551503563
+      TilingFactor: [1, 1]
+    TransformComponent:
+      Translation: [-0.318943262, -0.349719614, 0]
+      Rotation: [-0, 0, 0]
+      Scale: [0.329627335, 0.329627335, 0.329627335]
+  - Entity: 18096938902484115107
+    ColliderComponent:
+      Specs:
+        Density: 1
+        Friction: 0.600000024
+        Restitution: 1
+        IsTrigger: false
+      Geometry:
+        Type: 1
+        Value:
+          Radius: 0.5
+      Offset: [0, 0]
+      Rotation: 0
+    NameComponent:
+      Name: Ball
+    RigidbodyComponent:
+      Specs:
+        Type: 2
+        LinearDamping: 0
+        AngularDamping: 0
+        GravityScale: 1
+        FixedRotation: false
+    SpriteRendererComponent:
+      Color: [0.926640928, 0.12164396, 0.12164396, 1]
+      Texture: 10494731776551503563
+      TilingFactor: [1, 1]
+    TransformComponent:
+      Translation: [-0.230948061, -0.997827888, 0]
+      Rotation: [-0, 0, 0]
+      Scale: [0.329627335, 0.329627335, 0.329627335]
+  - Entity: 10687108952973458843
+    ColliderComponent:
+      Specs:
+        Density: 1
+        Friction: 0.600000024
+        Restitution: 1
+        IsTrigger: false
+      Geometry:
+        Type: 1
+        Value:
+          Radius: 0.5
+      Offset: [0, 0]
+      Rotation: 0
+    NameComponent:
+      Name: Ball
+    RigidbodyComponent:
+      Specs:
+        Type: 2
+        LinearDamping: 0
+        AngularDamping: 0
+        GravityScale: 1
+        FixedRotation: false
+    SpriteRendererComponent:
+      Color: [0.926640928, 0.643804133, 0.12164396, 1]
+      Texture: 10494731776551503563
+      TilingFactor: [1, 1]
+    TransformComponent:
+      Translation: [-0.846452236, -0.738169909, 0]
+      Rotation: [-0, 0, 0]
+      Scale: [0.329627335, 0.329627335, 0.329627335]
+  - Entity: 1540153568611602146
+    ColliderComponent:
+      Specs:
+        Density: 1
+        Friction: 0.600000024
+        Restitution: 1
+        IsTrigger: false
+      Geometry:
+        Type: 1
+        Value:
+          Radius: 0.5
+      Offset: [0, 0]
+      Rotation: 0
+    NameComponent:
+      Name: Ball
+    RigidbodyComponent:
+      Specs:
+        Type: 2
+        LinearDamping: 0
+        AngularDamping: 0
+        GravityScale: 1
+        FixedRotation: false
+    SpriteRendererComponent:
+      Color: [0.926640928, 0.643804133, 0.12164396, 1]
+      Texture: 10494731776551503563
+      TilingFactor: [1, 1]
+    TransformComponent:
+      Translation: [-0.577831745, -0.56114471, 0]
+      Rotation: [-0, 0, 0]
+      Scale: [0.329627335, 0.329627335, 0.329627335]
+  - Entity: 6496235909737620687
+    ColliderComponent:
+      Specs:
+        Density: 1
+        Friction: 0.600000024
+        Restitution: 1
+        IsTrigger: false
+      Geometry:
+        Type: 1
+        Value:
+          Radius: 0.5
+      Offset: [0, 0]
+      Rotation: 0
+    NameComponent:
+      Name: Ball
+    RigidbodyComponent:
+      Specs:
+        Type: 2
+        LinearDamping: 0
+        AngularDamping: 0
+        GravityScale: 1
+        FixedRotation: false
+    SpriteRendererComponent:
+      Color: [0.926640928, 0.643804133, 0.12164396, 1]
+      Texture: 10494731776551503563
+      TilingFactor: [1, 1]
+    TransformComponent:
+      Translation: [-0.538244247, -1.21568537, 0]
+      Rotation: [-0, 0, 0]
+      Scale: [0.329627335, 0.329627335, 0.329627335]
+  - Entity: 2059354225946394669
+    ColliderComponent:
+      Specs:
+        Density: 1
+        Friction: 0.600000024
+        Restitution: 1
+        IsTrigger: false
+      Geometry:
+        Type: 1
+        Value:
+          Radius: 0.5
+      Offset: [0, 0]
+      Rotation: 0
+    NameComponent:
+      Name: Ball
+    RigidbodyComponent:
+      Specs:
+        Type: 2
+        LinearDamping: 0
+        AngularDamping: 0
+        GravityScale: 1
+        FixedRotation: false
+    SpriteRendererComponent:
+      Color: [0.926640928, 0.643804133, 0.12164396, 1]
+      Texture: 10494731776551503563
+      TilingFactor: [1, 1]
+    TransformComponent:
+      Translation: [-0.264936984, -0.671967864, 0]
+      Rotation: [-0, 0, 0]
+      Scale: [0.329627335, 0.329627335, 0.329627335]
+  - Entity: 7970194806220186615
+    ColliderComponent:
+      Specs:
+        Density: 1
+        Friction: 0.600000024
+        Restitution: 1
+        IsTrigger: false
+      Geometry:
+        Type: 1
+        Value:
+          Radius: 0.5
+      Offset: [0, 0]
+      Rotation: 0
+    NameComponent:
+      Name: Ball
+    RigidbodyComponent:
+      Specs:
+        Type: 2
+        LinearDamping: 0
+        AngularDamping: 0
+        GravityScale: 1
+        FixedRotation: false
+    SpriteRendererComponent:
+      Color: [0.926640928, 0.643804133, 0.12164396, 1]
+      Texture: 10494731776551503563
+      TilingFactor: [1, 1]
+    TransformComponent:
+      Translation: [-0.218158871, -1.33002818, 0]
+      Rotation: [-0, 0, 0]
+      Scale: [0.329627335, 0.329627335, 0.329627335]

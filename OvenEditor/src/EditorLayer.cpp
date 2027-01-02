@@ -18,6 +18,14 @@
 #include "Oven/Utils/PlatformUtils.h"
 #include "misc/freetype/imgui_freetype.h"
 #include <filesystem>
+
+// ImGui swaps Ctrl and Cmd on Mac.
+#ifdef OVEN_PLATFORM_MAC
+#define CTRL_NAME "Cmd"
+#else
+#define CTRL_NAME "Ctrl"
+#endif
+
 namespace Oven
 {
 
@@ -48,46 +56,8 @@ void EditorLayer::OnImGuiRender()
     style.WindowMinSize.x = 200.0f;
     ImGui::DockSpaceOverViewport(0, ImGui::GetMainViewport(), ImGuiDockNodeFlags_PassthruCentralNode);
     m_ShortcutManager.Update(m_Context.GetActivePanel());
-    const EditorTheme* selectedTheme = nullptr;
-    // 2. Créer la barre de menu principale
-    if (ImGui::BeginMainMenuBar())
-    {
-        if (ImGui::BeginMenu("File"))
-        {
-            if (ImGui::MenuItem("New", "Ctrl+N"))
-                NewScene();
-            if (ImGui::MenuItem("Open...", "Ctrl+O"))
-                OpenSceneDialog();
-
-            if (ImGui::MenuItem("Save", "Ctrl+S"))
-                SaveScene();
-
-            if (ImGui::MenuItem("Save As...", "Ctrl+Shift+S"))
-                SaveSceneAsDialog();
-
-            ImGui::EndMenu();
-        }
-        if (ImGui::BeginMenu("Theme"))
-        {
-            for (const EditorTheme* theme : EDITOR_THEMES)
-            {
-                if (ImGui::MenuItem(theme->Name, nullptr, theme == &EditorTheme::Current()))
-                    selectedTheme = theme;
-            }
-            ImGui::EndMenu();
-        }
-        ImGui::Separator();
-    }
-    ImGui::EndMainMenuBar();
-
+    DrawMenuBar();
     style.WindowMinSize.x = minWinSizeX;
-
-    // Applied outside of any window: ImGui restores pushed style values when a window ends.
-    if (selectedTheme)
-    {
-        EditorTheme::SetCurrent(*selectedTheme);
-        ApplyTheme();
-    }
 
     auto stats = Renderer2D::GetStats();
     ImGui::Begin("Renderer2D Stats");
@@ -104,6 +74,45 @@ void EditorLayer::OnImGuiRender()
     {
         panel->OnImGuiRender();
     }
+    m_ContextMenu.DrawIfOpen();
+}
+
+void EditorLayer::DrawMenuBar()
+{
+    const EditorTheme* selectedTheme = nullptr;
+    if (ImGui::BeginMainMenuBar())
+    {
+        if (ImGui::BeginMenu("File"))
+        {
+            if (ImGui::MenuItem("New", CTRL_NAME "+N"))
+                NewScene();
+            if (ImGui::MenuItem("Open...", CTRL_NAME "+O"))
+                OpenSceneDialog();
+            if (ImGui::MenuItem("Save", CTRL_NAME "+S"))
+                SaveScene();
+            if (ImGui::MenuItem("Save As...", CTRL_NAME "+Shift+S"))
+                SaveSceneAsDialog();
+            ImGui::EndMenu();
+        }
+        if (ImGui::BeginMenu("Theme"))
+        {
+            for (const EditorTheme* theme : EDITOR_THEMES)
+            {
+                if (ImGui::MenuItem(theme->Name, nullptr, theme == &EditorTheme::Current()))
+                    selectedTheme = theme;
+            }
+            ImGui::EndMenu();
+        }
+        ImGui::Separator();
+        ImGui::EndMainMenuBar();
+    }
+
+    // Applied outside of any window: ImGui restores pushed style values when a window ends.
+    if (selectedTheme)
+    {
+        EditorTheme::SetCurrent(*selectedTheme);
+        ApplyTheme();
+    }
 }
 
 void EditorLayer::OnAttach()
@@ -118,16 +127,16 @@ void EditorLayer::OnAttach()
     m_DirtTexture = SubTexture2D::CreateFromCoords(m_SpriteSheet, {6, 31}, {16, 16}, {1, 1});
     m_WaterTexture = SubTexture2D::CreateFromCoords(m_SpriteSheet, {0, 31}, {16, 16}, {1, 1});
 
-    m_Panels.push_back(EditorPanel::CreatePanel<SceneHierarchyPanel>(&m_Context));
-    m_Panels.push_back(EditorPanel::CreatePanel<PropertiesPanel>(&m_Context));
+    m_Panels.push_back(EditorPanel::CreatePanel<SceneHierarchyPanel>(&m_Context, &m_ContextMenu));
+    m_Panels.push_back(EditorPanel::CreatePanel<PropertiesPanel>(&m_Context, &m_ContextMenu));
 
-    m_Panels.push_back(EditorPanel::CreatePanel<ScenePanel>(&m_Context));
+    m_Panels.push_back(EditorPanel::CreatePanel<ScenePanel>(&m_Context, &m_ContextMenu));
     m_Panels.back()->SetEventCallback(OVEN_BIND_EVENT_FN(EditorLayer::OnEvent));
     // m_Panels.push_back(EditorPanel::CreatePanel<ScenePanel>(&m_Context));
     // m_Panels.push_back(EditorPanel::CreatePanel<ScenePanel>(&m_Context));
     // m_Panels.push_back(EditorPanel::CreatePanel<ScenePanel>(&m_Context));
-    m_Panels.push_back(EditorPanel::CreatePanel<ContentBrowserPanel>(&m_Context));
-    m_Panels.push_back(EditorPanel::CreatePanel<Toolbar>(&m_Context));
+    m_Panels.push_back(EditorPanel::CreatePanel<ContentBrowserPanel>(&m_Context, &m_ContextMenu));
+    m_Panels.push_back(EditorPanel::CreatePanel<Toolbar>(&m_Context, &m_ContextMenu));
     m_Panels.back()->SetEventCallback(OVEN_BIND_EVENT_FN(EditorLayer::OnEvent));
 
     AddShortcuts();
@@ -138,7 +147,9 @@ void EditorLayer::OnAttach()
 
 void EditorLayer::AddShortcuts()
 {
-    auto selectTool = [this](TransformOperation tool) { return [this, tool] { m_Context.SetTransformOperation(tool); }; };
+    auto selectTool = [this](TransformOperation tool) {
+        return [this, tool] { m_Context.SetTransformOperation(tool); };
+    };
     auto canSelectTool = [this] { return !m_Context.IsManipulatingEntity(); };
 
     m_ShortcutManager.Add({

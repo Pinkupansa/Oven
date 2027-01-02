@@ -13,6 +13,10 @@ layout(location = 4) flat in int v_EntityID;
 void main()
 {
     color = texture(u_Textures[int(v_TexIndex)], v_TexUV * v_TilingFactor) * v_Color;
+    if (color.w == 0.0)
+    {
+        discard;
+    }
     entityID = v_EntityID;
 }
 

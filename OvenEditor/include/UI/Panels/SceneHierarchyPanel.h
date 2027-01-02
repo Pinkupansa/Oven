@@ -8,6 +8,7 @@ class SceneHierarchyPanel : public EditorPanel
 {
 private:
     void DrawEntityNode(Entity entity);
+    Entity CreateEntity(); // and selects it
 
     // They do nothing if there is no entity.
     void CopyEntity(Entity entity);

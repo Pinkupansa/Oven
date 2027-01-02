@@ -32,29 +32,29 @@ Ref<Scene> Scene::Copy(Ref<Scene> other)
     newScene->m_ViewportWidth = other->m_ViewportWidth;
     newScene->m_ViewportHeight = other->m_ViewportHeight;
 
-    auto& srcSceneRegistry = other->m_Registry;
-    auto idView = srcSceneRegistry.view<IDComponent>();
-
-    std::vector<std::pair<Entity, Entity>> entities; // in the old scene, in the new one
-    for (auto it = idView.rbegin(); it != idView.rend(); ++it) // keeps the order of the entities
-    {
-        Entity oldE = {*it, other.get()};
-        entities.emplace_back(oldE, newScene->CreateEntityWithUUID(oldE.GetUUID()));
-    }
+    for (Entity entity : other->m_Entities)
+        newScene->CreateEmptyEntity(entity.GetUUID());
 
     // Once all the entities exist, since a field can refer to any of them.
-    for (auto& [oldE, newE] : entities)
-        CopyComponents(oldE, newE, *newScene);
+    for (size_t i = 0; i < other->m_Entities.size(); i++)
+        CopyComponents(other->m_Entities[i], newScene->m_Entities[i], *newScene);
     return newScene;
 }
 
 Entity Scene::CreateEntity(const std::string& name) { return CreateEntityWithUUID(UUID(), name); }
 
+Entity Scene::CreateEmptyEntity(UUID uuid)
+{
+    Entity entity = {m_Registry.create(), this};
+    entity.AddComponent<IDComponent>(uuid);
+    m_Entities.push_back(entity);
+    return entity;
+}
+
 Entity Scene::CreateEntityWithUUID(UUID uuid, const std::string& name)
 {
-    Entity e = {m_Registry.create(), this};
+    Entity e = CreateEmptyEntity(uuid);
     e.AddComponent<TransformComponent>();
-    e.AddComponent<IDComponent>(uuid);
     auto& nameComp = e.AddComponent<NameComponent>();
     nameComp.Name = name.empty() ? "Entity" : name;
     return e;
@@ -75,7 +75,11 @@ Entity Scene::DuplicateEntity(Entity entity)
     return copy;
 }
 
-void Scene::DestroyEntity(Entity entity) { m_Registry.destroy(entity); }
+void Scene::DestroyEntity(Entity entity)
+{
+    std::erase(m_Entities, entity);
+    m_Registry.destroy(entity);
+}
 
 void Scene::OnRuntimeStart()
 {
